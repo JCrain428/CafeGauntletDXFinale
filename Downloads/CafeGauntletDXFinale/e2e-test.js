@@ -331,9 +331,23 @@ cmdInp.dispatchEvent({ type: "input" });
 assert("Command Palette filters Shadow Bean", document.getElementById("cmd-list").textContent.includes("Shadow Bean"));
 document.getElementById("cmd-close").click();
 
+// Test Live Simulator Banked Score, Rest Area No-Snack stake & KO parity
+document.querySelector('.tab-btn[data-tab="calc"]').click();
+document.querySelector('.lv-btn[data-lv="10"]').click();
+document.getElementById("btn-open-live").click();
+assert("Live Fight starts at Banked: 0 pts", document.getElementById("live-run-stats").textContent.includes("Banked: 0 pts"), document.getElementById("live-run-stats").textContent);
+document.getElementById("live-split").click();
+assert("Rest Area shows Banked 10,440 pts & No-Snack stake", document.getElementById("live-rest-time").textContent.includes("10,440 pts") && document.getElementById("live-rest-time").textContent.includes("No-Snack at stake"), document.getElementById("live-rest-time").textContent);
+document.querySelector('[data-live-food="b"]').click();
+assert("Spending snack updates Rest Area to No-Snack spent", document.getElementById("live-rest-time").textContent.includes("No-Snack spent"));
+document.getElementById("live-next-round").click();
+document.getElementById("live-ko").click();
+assert("Live KO Final Score matches Banked Score (10,440 pts)", document.getElementById("final-score").textContent === "10,440 pts", document.getElementById("final-score").textContent);
+document.getElementById("live-done-close").click();
+document.getElementById("btn-reset-run").click();
+
 // Test zero console errors across all interactions
 assert("Zero runtime console errors after E2E flow", consoleErrors.length === 0, consoleErrors.join(" | "));
-
 let failed = 0;
 console.log("🧪 E2E DOM Integration Results:\n");
 tests.forEach(t => {
