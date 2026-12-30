@@ -1442,11 +1442,21 @@ if (res.isTimerMode) {
       `Banked: <strong class="mono">${scoreTxt}</strong> <span style="color:var(--good);">(${nextTxt} on pace)</span> &middot; Revive KOs: ${live.kos} &middot; Food: ${live.usedP + live.usedS + live.usedB}`;
   }
 
+  function startLiveFight() {
+    live.phase = "fight";
+    live.curSec = 0;
+    live.paused = false;
+    live.lastTs = performance.now();
+    playSfx("click");
+    renderLiveUI();
+    document.getElementById("live-split").focus();
+  }
+
   function openLiveRun() {
     const res = calcRun(state.ruleset, state.lv, state, true);
     if (!res.rounds.length) { showToast("Add episodes first!"); return; }
     live.prevFocus = document.activeElement;
-    live.open = true; live.phase = "fight"; live.paused = false; live.idx = 0;
+    live.open = true; live.phase = "ready"; live.paused = false; live.idx = 0;
     live.curSec = 0; live.splits = []; live.flawless = new Set();
     live.kos = 0; live.usedP = 0; live.usedS = 0; live.usedB = 0;
     live.rounds = res.rounds; live.meta = res.meta; live.failRound = 0;
@@ -1457,7 +1467,8 @@ if (res.isTimerMode) {
     renderLiveUI();
     cancelAnimationFrame(live.raf);
     live.raf = requestAnimationFrame(tickLive);
-    document.getElementById("live-split").focus();
+    const readyBtn = document.getElementById("live-ready-start");
+    if (readyBtn) readyBtn.focus();
   }
 
   function tickLive(ts) {
@@ -1500,6 +1511,8 @@ if (res.isTimerMode) {
   }
 
   function renderLiveUI() {
+    const readyView = document.getElementById("live-ready-view");
+    if (readyView) readyView.style.display = live.phase === "ready" ? "block" : "none";
     document.getElementById("live-fight-view").style.display = live.phase === "fight" ? "block" : "none";
     document.getElementById("live-rest-view").style.display = live.phase === "rest" ? "block" : "none";
     document.getElementById("live-done-view").style.display = live.phase === "done" ? "block" : "none";
@@ -1509,13 +1522,27 @@ if (res.isTimerMode) {
       let cls = "lp-pip";
       if (live.failRound > 0 && i === live.failRound - 1) cls += " ko";
       else if (i < live.splits.length) cls += " done";
-      else if (i === live.idx && live.phase !== "done") cls += " cur";
+      else if (i === live.idx && live.phase === "fight") cls += " cur";
       return `<div class="${cls}"></div>`;
     }).join("");
 
     if (live.phase === "done") return;
-    const ep = live.rounds[live.idx];
+    const ep = live.rounds[live.idx] || live.rounds[0];
     const isVoid = state.voidHud && (state.playlist !== "campaign" || live.meta.lv >= 8) && live.idx === live.rounds.length - 1;
+
+    if (live.phase === "ready") {
+      document.getElementById("live-stage-tag").textContent = `KITCHEN STAGING · ROUND 1 OF ${live.rounds.length}`;
+      document.getElementById("live-title").textContent = "Ready to Bake?";
+      document.getElementById("live-badge-row").innerHTML = badgeHTML(ep.effR) + (ep.is22m ? ` <span class="ep-tag">22m ×1.5</span>` : "");
+      const infoEl = document.getElementById("live-ready-info");
+      if (infoEl) {
+        infoEl.innerHTML =
+          `Opener: <strong>${esc(ep.title)}</strong> &middot; Par: <strong class="mono">${fmtParShort(ep.parSec)}</strong> (Gold: <strong class="mono">${fmtParShort(ep.parSec * 0.5)}</strong>)<br>` +
+          `Fighter: <strong>${esc(teamLabelText())}</strong> &middot; Tool: <strong>${esc(state.tool)}</strong>`;
+      }
+      return;
+    }
+
     document.getElementById("live-stage-tag").textContent = live.phase === "rest"
       ? `REST AREA (BEFORE ROUND ${live.idx + 1}/${live.rounds.length})` : `ROUND ${live.idx + 1} OF ${live.rounds.length}`;
     document.getElementById("live-title").textContent = live.phase === "rest" ? "Café Rest Counter" : isVoid ? "??? (Mystery Boss)" : ep.title;
@@ -2269,6 +2296,8 @@ ok("DOM: Command Palette & Undo/Redo buttons exist", Boolean(document.getElement
     });
 
     document.getElementById("btn-open-live").addEventListener("click", openLiveRun);
+    const readyStartBtn = document.getElementById("live-ready-start");
+    if (readyStartBtn) readyStartBtn.addEventListener("click", startLiveFight);
     document.getElementById("live-close").addEventListener("click", closeLiveModal);
     document.getElementById("live-done-close").addEventListener("click", closeLiveModal);
     document.getElementById("live-done-save").addEventListener("click", () => { saveCurrentRun(); closeLiveModal(); });
@@ -2299,7 +2328,8 @@ ok("DOM: Command Palette & Undo/Redo buttons exist", Boolean(document.getElement
       if (live.phase === "done") return;
       if (e.code === "Space" || (e.key === "Enter" && tag !== "button")) {
         e.preventDefault();
-        if (live.phase === "fight") liveDoSplit();
+        if (live.phase === "ready") startLiveFight();
+        else if (live.phase === "fight") liveDoSplit();
         else if (live.phase === "rest") { live.phase = "fight"; live.curSec = 0; live.paused = false; live.lastTs = performance.now(); renderLiveUI(); }
       } else if ((e.key === "p" || e.key === "P") && live.phase === "fight") {
         e.preventDefault(); live.paused = !live.paused; live.lastTs = performance.now(); renderLiveUI();
