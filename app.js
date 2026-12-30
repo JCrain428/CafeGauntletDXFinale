@@ -1577,6 +1577,30 @@ if (res.isTimerMode) {
           : `<span style="color:var(--muted);">No-Snack spent</span>`);
       document.getElementById("live-rest-time").innerHTML =
         `Last Split: <strong class="mono">${fmtTime(lastSplit)}</strong> (+${lastPct}%)${goldBadge} &middot; Total (Paused): <strong class="mono">${fmtTime(clearedTotal)}</strong><br><span class="${d.cls}">${d.text}</span><br>${bankLine}`;
+      // Render Upcoming Boss Preview Card
+      const nextEp = live.rounds[live.idx];
+      const previewEl = document.getElementById("live-next-preview");
+      if (nextEp && previewEl) {
+        const isNextFinal = live.idx === live.rounds.length - 1;
+        const isNextVoid = state.voidHud && (state.playlist !== "campaign" || live.meta.lv >= 8) && isNextFinal;
+
+        if (isNextVoid) {
+          previewEl.innerHTML = `
+            <div class="live-next-lbl">Upcoming Matchup &middot; Final Round ${live.idx + 1} of ${live.rounds.length}</div>
+            <div class="live-next-title" style="color:#e2b8ff;"><em>??? (Mystery Finale)</em> <span class="ep-tag void-tag shimmer">???</span></div>
+            <div class="live-next-par">Difficulty &amp; Par hidden by Void HUD</div>
+          `;
+        } else {
+          const rBadge = badgeHTML(nextEp.effR);
+          const tag22m = nextEp.is22m ? `<span class="ep-tag">22m${state.twoPhase ? " ×1.5" : ""}</span>` : "";
+          const tagThe = nextEp.startsWithThe && (state.ruleset === "std_the" || state.ruleset === "nomagic_the") ? `<span class="ep-tag the-tag">THE</span>` : "";
+          previewEl.innerHTML = `
+            <div class="live-next-lbl">Upcoming Matchup &middot; Round ${live.idx + 1} of ${live.rounds.length}</div>
+            <div class="live-next-title">${esc(nextEp.title)} ${tag22m}${tagThe} ${rBadge}</div>
+            <div class="live-next-par">Par: <strong class="mono" style="color:var(--text);">${fmtParShort(nextEp.parSec)}</strong> &middot; Gold (&le;50%): <strong class="mono" style="color:var(--accent-2);">${fmtParShort(nextEp.parSec * 0.5)}</strong></div>
+          `;
+        }
+      }
       const m = live.meta;
       document.getElementById("live-food-btns").innerHTML = [
         m.parfait > 0 ? `<button type="button" class="mini-btn" data-live-food="p" ${live.usedP>=m.parfait?"disabled":""}>Use Parfait (${m.parfait-live.usedP} left)</button>` : "",
