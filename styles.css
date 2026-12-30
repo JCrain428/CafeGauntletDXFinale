@@ -445,3 +445,36 @@ tr.drag-over td { border-top: 2px solid var(--accent-2); background: rgba(255, 2
   background: linear-gradient(135deg, #fff3a1, #ffd166);
   color: #211600; font-weight: 900; font-size: 0.72rem;
 }
+/* Rest Area Upcoming Boss Preview Box */
+.live-next-box {
+  margin: 10px auto;
+  max-width: 460px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
+  display: grid;
+  gap: 3px;
+}
+.live-next-lbl {
+  font-size: 0.67rem;
+  text-transform: uppercase;
+  letter-spacing: 0.75px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.live-next-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.live-next-par {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
