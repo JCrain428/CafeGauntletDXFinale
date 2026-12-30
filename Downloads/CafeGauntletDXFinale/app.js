@@ -1404,8 +1404,43 @@ if (res.isTimerMode) {
   const live = {
     open: false, phase: "fight", paused: false, idx: 0, raf: 0,
     lastTs: 0, curSec: 0, splits: [], flawless: new Set(),
-    kos: 0, usedP: 0, usedS: 0, usedB: 0, rounds: [], meta: null, failRound: 0, prevFocus: null
+    kos: 0, usedP: 0, usedS: 0, usedB: 0, rounds: [], meta: null, failRound: 0,
+    prevFocus: null, lastShownBonus: null
   };
+
+  function calcLiveBanked() {
+    const mult = teamMult(state.teamMode);
+    let baseSum = 0, spdSum = 0, flawSum = 0;
+    for (let i = 0; i < live.splits.length; i++) {
+      const ep = live.rounds[i];
+      if (!ep) continue;
+      const spdRatio = Math.max(0, Math.min(0.50, (ep.parSec - live.splits[i]) / ep.parSec));
+      baseSum += ep.base;
+      spdSum += round10(ep.base * spdRatio);
+      if (live.flawless.has(i)) flawSum += round10(ep.base * 0.20);
+    }
+    const effKos = state.hardcore ? 0 : live.kos;
+    const banked = Math.max(0, Math.round((baseSum + spdSum + flawSum - effKos * 1000) * mult));
+    const noSnackSoFar = (live.usedP + live.usedS + live.usedB) === 0 ? round10(baseSum * 0.10) : 0;
+    return { banked, noSnackSoFar };
+  }
+
+  function liveCurrentEstBonus(ratio) {
+    const ep = live.rounds[live.idx];
+    if (!ep) return 0;
+    const spdRatio = ratio <= 0.50 ? 0.50 : ratio < 1.0 ? Math.max(0, Math.min(0.50, 1 - ratio)) : 0;
+    const flaw = document.getElementById("live-flawless").checked ? round10(ep.base * 0.20) : 0;
+    return Math.round((ep.base + round10(ep.base * spdRatio) + flaw) * teamMult(state.teamMode));
+  }
+
+  function renderLiveStatsLine(ratio) {
+    const isVoid = state.voidHud && (state.playlist !== "campaign" || live.meta.lv >= 8) && live.idx === live.rounds.length - 1;
+    const { banked } = calcLiveBanked();
+    const scoreTxt = isVoid ? "???" : `${fmt(banked)} pts`;
+    const nextTxt = isVoid ? "+???" : `+${fmt(liveCurrentEstBonus(ratio))}`;
+    document.getElementById("live-run-stats").innerHTML =
+      `Banked: <strong class="mono">${scoreTxt}</strong> <span style="color:var(--good);">(${nextTxt} on pace)</span> &middot; Revive KOs: ${live.kos} &middot; Food: ${live.usedP + live.usedS + live.usedB}`;
+  }
 
   function openLiveRun() {
     const res = calcRun(state.ruleset, state.lv, state, true);
@@ -1415,6 +1450,7 @@ if (res.isTimerMode) {
     live.curSec = 0; live.splits = []; live.flawless = new Set();
     live.kos = 0; live.usedP = 0; live.usedS = 0; live.usedB = 0;
     live.rounds = res.rounds; live.meta = res.meta; live.failRound = 0;
+    live.lastShownBonus = null;
     live.lastTs = performance.now();
     document.getElementById("live-modal").classList.add("open");
     document.getElementById("live-flawless").checked = false;
@@ -1441,7 +1477,12 @@ if (res.isTimerMode) {
       else if (ratio <= 0.75) { fill.style.background = "#5ef2a5"; lbl.textContent = `SILVER PACE (+${Math.round((1-ratio)*100)}%)`; lbl.style.color = "#5ef2a5"; }
       else if (ratio < 1.00) { fill.style.background = "#57d9ff"; lbl.textContent = `BRONZE PACE (+${Math.round((1-ratio)*100)}%)`; lbl.style.color = "#57d9ff"; }
       else { fill.style.background = "#ff5b7c"; lbl.textContent = "OVER PAR (+0%)"; lbl.style.color = "#ff9cb0"; }
-const ghostEl = document.getElementById("live-ghost-line");
+      const estNow = isVoid ? -1 : liveCurrentEstBonus(ratio);
+      if (estNow !== live.lastShownBonus) {
+        live.lastShownBonus = estNow;
+        renderLiveStatsLine(ratio);
+      }
+      const ghostEl = document.getElementById("live-ghost-line");
     if (ghostEl) {
       const best = loadBestSplits()[splitKey(ep.title, state.ruleset, state.uncapped, state.parMode)];
       if (isVoid) {
@@ -1482,7 +1523,11 @@ const ghostEl = document.getElementById("live-ghost-line");
     document.getElementById("live-pause").textContent = live.paused ? "▶ Resume" : "⏸ Pause";
     document.getElementById("live-revive").disabled = state.hardcore;
     document.getElementById("live-revive").textContent = state.hardcore ? "Hardcore (No Revive)" : "+1 Revive KO (−1,000)";
-    document.getElementById("live-run-stats").textContent = `Revive KOs: ${live.kos} · Food Used: ${live.usedP + live.usedS + live.usedB}`;
+    if (live.phase === "fight") {
+      const curRatio = live.curSec / Math.max(1, ep.parSec);
+      live.lastShownBonus = isVoid ? -1 : liveCurrentEstBonus(curRatio);
+      renderLiveStatsLine(curRatio);
+    }
 
     if (live.phase === "rest") {
       const clearedTotal = live.splits.reduce((s, v) => s + v, 0);
@@ -1492,13 +1537,19 @@ const ghostEl = document.getElementById("live-ghost-line");
       const d = fmtDelta(clearedTotal, clearedPar);
       const lastPct = lastEp ? Math.round(Math.max(0, Math.min(0.50, (lastEp.parSec - lastSplit) / lastEp.parSec)) * 100) : 0;
       const g = live.lastSplitGold;
-    const goldBadge = g && g.isGold
-      ? ` <span class="gold-flash">🌟 GOLD SPLIT${g.delta !== null ? ` −${fmtTime(Math.abs(g.delta))}` : ""}!</span>`
-      : g && g.delta !== null
-        ? ` <span class="time-delta-over mono">(+${fmtTime(g.delta)} vs Best)</span>`
-        : "";
-    document.getElementById("live-rest-time").innerHTML =
-      `Last Split: <strong class="mono">${fmtTime(lastSplit)}</strong> (+${lastPct}%)${goldBadge} &middot; Total (Paused): <strong class="mono">${fmtTime(clearedTotal)}</strong><br><span class="${d.cls}">${d.text}</span>`;
+      const goldBadge = g && g.isGold
+        ? ` <span class="gold-flash">🌟 GOLD SPLIT${g.delta !== null ? ` −${fmtTime(Math.abs(g.delta))}` : ""}!</span>`
+        : g && g.delta !== null
+          ? ` <span class="time-delta-over mono">(+${fmtTime(g.delta)} vs Best)</span>`
+          : "";
+      const { banked, noSnackSoFar } = calcLiveBanked();
+      const stakePts = Math.round(noSnackSoFar * teamMult(state.teamMode));
+      const bankLine = `Banked: <strong class="mono" style="color:var(--text);">${fmt(banked)} pts</strong> &middot; ` +
+        (stakePts > 0
+          ? `<span style="color:var(--accent-2);">No-Snack at stake: +${fmt(stakePts)}</span>`
+          : `<span style="color:var(--muted);">No-Snack spent</span>`);
+      document.getElementById("live-rest-time").innerHTML =
+        `Last Split: <strong class="mono">${fmtTime(lastSplit)}</strong> (+${lastPct}%)${goldBadge} &middot; Total (Paused): <strong class="mono">${fmtTime(clearedTotal)}</strong><br><span class="${d.cls}">${d.text}</span><br>${bankLine}`;
       const m = live.meta;
       document.getElementById("live-food-btns").innerHTML = [
         m.parfait > 0 ? `<button type="button" class="mini-btn" data-live-food="p" ${live.usedP>=m.parfait?"disabled":""}>Use Parfait (${m.parfait-live.usedP} left)</button>` : "",
@@ -1549,7 +1600,7 @@ const ghostEl = document.getElementById("live-ghost-line");
   live.splits.push(splitSec);
     if (document.getElementById("live-flawless").checked) live.flawless.add(live.idx);
     document.getElementById("live-flawless").checked = false;
-    live.curSec = 0; live.idx++;
+    live.curSec = 0; live.idx++; live.lastShownBonus = null;
     if (live.idx >= live.rounds.length) { finishLiveRun(0); return; }
     playSfx("split"); live.phase = "rest"; renderLiveUI();
   }
@@ -2224,7 +2275,10 @@ ok("DOM: Command Palette & Undo/Redo buttons exist", Boolean(document.getElement
     document.getElementById("live-pause").addEventListener("click", () => { live.paused = !live.paused; live.lastTs = performance.now(); renderLiveUI(); });
     document.getElementById("live-revive").addEventListener("click", () => { if (!state.hardcore) { live.kos++; playSfx("ko"); renderLiveUI(); } });
     document.getElementById("live-ko").addEventListener("click", () => finishLiveRun(live.idx + 1));
-    document.getElementById("live-split").addEventListener("click", liveDoSplit);
+    document.getElementById("live-flawless").addEventListener("change", () => {
+    if (live.open && live.phase === "fight") renderLiveStatsLine(live.curSec / Math.max(1, live.rounds[live.idx]?.parSec || 1));
+  });
+  document.getElementById("live-split").addEventListener("click", liveDoSplit);
     document.getElementById("live-next-round").addEventListener("click", () => { live.phase = "fight"; live.curSec = 0; live.paused = false; live.lastTs = performance.now(); renderLiveUI(); });
 
     document.addEventListener("keydown", e => {
@@ -2250,8 +2304,11 @@ ok("DOM: Command Palette & Undo/Redo buttons exist", Boolean(document.getElement
       } else if ((e.key === "p" || e.key === "P") && live.phase === "fight") {
         e.preventDefault(); live.paused = !live.paused; live.lastTs = performance.now(); renderLiveUI();
       } else if ((e.key === "f" || e.key === "F") && live.phase === "fight") {
-        e.preventDefault(); const cb = document.getElementById("live-flawless"); cb.checked = !cb.checked;
-      }
+      e.preventDefault();
+      const cb = document.getElementById("live-flawless");
+      cb.checked = !cb.checked;
+      renderLiveStatsLine(live.curSec / Math.max(1, live.rounds[live.idx]?.parSec || 1));
+    }
     });
 
     document.getElementById("btn-cmd-open").addEventListener("click", openCommandPalette);
