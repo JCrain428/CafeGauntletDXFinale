@@ -344,6 +344,7 @@ document.getElementById("live-ready-start").click();
 assert("Live Fight starts at Banked: 0 pts", document.getElementById("live-run-stats").textContent.includes("Banked: 0 pts"), document.getElementById("live-run-stats").textContent);
 document.getElementById("live-split").click();
 assert("Rest Area shows Banked 10,440 pts & No-Snack stake", document.getElementById("live-rest-time").textContent.includes("10,440 pts") && document.getElementById("live-rest-time").textContent.includes("No-Snack at stake"), document.getElementById("live-rest-time").textContent);
+assert("Rest Area shows upcoming matchup card", document.getElementById("live-next-preview").textContent.includes("Upcoming Matchup"));
 document.querySelector('[data-live-food="b"]').click();
 assert("Spending snack updates Rest Area to No-Snack spent", document.getElementById("live-rest-time").textContent.includes("No-Snack spent"));
 document.getElementById("live-next-round").click();
