@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Butterbean's Café: The Ultimate Choice — Modular Edition</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧁</text></svg>" />
+  <meta name="description" content="Butterbean's Café: The Ultimate Choice — 10-level gauntlet, live pace timer, custom boss rush builder, and EToH difficulty scale calculator." />
+  <meta property="og:title" content="Butterbean's Café: The Ultimate Choice" />
+  <meta property="og:description" content="10-Level Gauntlet &middot; Live Pace Timer &middot; 8 Rank Scales &middot; EToH 0.00–17.99 Calculator" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#1a1527" />
+<link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="data.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="confetti-layer" aria-hidden="true"></div>
+  <div id="toast-float" role="status" aria-live="polite"></div>
+
+  <div class="app">
+    <header class="hero">
+      <div class="hero-brand">
+        <div class="hero-emblem" aria-hidden="true">🧁</div>
+        <div>
+          <h1>Butterbean's Café: The Ultimate Choice</h1>
+          <p class="hero-sub">Modular Edition &middot; Live Pace Timer &middot; Run Pinning &middot; Crown Grid &middot; Spike Graph &middot; All 111 Episodes</p>
+        </div>
+      </div>
+      <div class="hero-right">
+        <span class="chip highlight" id="badge-ruleset">Standard</span>
+        <span class="chip" id="badge-level">Lv. 10 · Soul Melter Z</span>
+        <span class="chip" id="badge-outcome">Cleared</span>
+        <span class="chip" id="badge-etoh">Avg 7.15 Rem</span>
+      </div>
+    </header>
+
+    <div class="nav-bar">
+      <div class="tab-group" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="calc" role="tab" aria-selected="true">🧮 Calculator &amp; Gauntlet</button>
+        <button type="button" class="tab-btn" data-tab="crowns" role="tab" aria-selected="false">👑 Crown Grid (9×10)</button>
+        <button type="button" class="tab-btn" data-tab="index" role="tab" aria-selected="false">📚 All 111 Episodes &amp; Custom</button>
+        <button type="button" class="tab-btn" data-tab="board" role="tab" aria-selected="false">🏆 Leaderboard &amp; Marathon</button>
+      </div>
+      <div class="util-group">
+        <button type="button" class="mini-btn live-btn" id="btn-open-live">▶ Launch Live Run</button>
+        <button type="button" class="mini-btn" id="btn-cmd-open" title="Command Palette (Ctrl+K)">⌘K Search</button>
+        <button type="button" class="mini-btn" id="btn-hist-undo" title="Undo (Ctrl+Z)" disabled>↶</button>
+        <button type="button" class="mini-btn" id="btn-hist-redo" title="Redo (Ctrl+Shift+Z)" disabled>↷</button>
+        <button type="button" class="mini-btn" id="btn-copy-link">🔗 Share Link</button>
+        <button type="button" class="mini-btn primary" id="btn-install-app" hidden>📲 Install</button>
+        <label class="mini-btn check-pill"><input type="checkbox" id="opt-sfx" /> SFX</label>
+        <label class="mini-btn check-pill"><input type="checkbox" id="opt-hc" /> Contrast</label>
+        <label class="mini-btn check-pill"><input type="checkbox" id="opt-rm" /> Calm</label>
+        <button type="button" class="mini-btn" id="btn-run-tests" title="Run automated math &amp; data self-tests">🧪 Tests</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: CALCULATOR & GAUNTLET -->
+    <div class="tab-panel active" id="tab-calc">
+      <section class="top-controls">
+        <div class="card">
+          <h2><span>1. Select Ruleset &amp; Challenge Playlist</span><span class="sub-tag">4 Core Modes + 6 Bonus Rushes</span></h2>
+          <div class="ruleset-grid" id="ruleset-selector"></div>
+          <div class="playlist-bar">
+            <span class="playlist-lbl">Playlist:</span>
+            <div class="pill-row" id="playlist-selector" style="flex:1;"></div>
+          </div>
+        </div>
+
+        <div class="card" id="level-card">
+          <h2><span>2. Select Difficulty Level</span><span class="sub-tag">9 Star Allies Tiers + Bonus Lv. 10 Z</span></h2>
+          <div class="flame-strip" id="level-selector"></div>
+          <div class="lv-banner" id="level-banner"></div>
+        </div>
+      </section>
+
+      <main class="main-grid">
+        <div style="display:grid; gap:13px;">
+          <section class="card">
+            <h2><span>3. Fighter, Team, Tool, Timing &amp; Rank Options</span><span class="sub-tag">Full Customization</span></h2>
+            <div class="control-grid">
+              <div class="field">
+                <label for="char-select">Player 1 Fighter / Guest</label>
+                <select id="char-select"></select>
+              </div>
+              <div class="field">
+                <label>Team Size / Handicap <span id="mult-display">×1.00</span></label>
+                <div class="pill-row" id="team-mode">
+                  <button type="button" class="seg-btn active" data-team="team">Team (×1.00)</button>
+                  <button type="button" class="seg-btn" data-team="solo">Solo (×1.25)</button>
+                  <button type="button" class="seg-btn" data-team="cricket">Solo Cricket (×1.50)</button>
+                </div>
+              </div>
+              <div class="field full" id="allies-field">
+                <label>Partner Allies (Slots 2–4 · Dream Friends Flavor) <span id="team-summary-lbl"></span></label>
+                <div class="ally-grid">
+                  <select id="ally-1" aria-label="Ally 2"></select>
+                  <select id="ally-2" aria-label="Ally 3"></select>
+                  <select id="ally-3" aria-label="Ally 4"></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="tool-select">Café Tool / Copy Ability (Flavor)</label>
+                <select id="tool-select"></select>
+              </div>
+              <div class="field">
+                <label for="outcome-select">Run Outcome (Clear vs. Failure)</label>
+                <select id="outcome-select"></select>
+              </div>
+              <div class="field full">
+                <label for="rank-scale-select">Letter Grade Scale (8 Options)</label>
+                <select id="rank-scale-select"></select>
+              </div>
+              <div class="field full">
+                <label><span>Par Time Curve</span><span id="par-mode-desc"></span></label>
+                <div class="pill-row" id="par-mode-row">
+                  <button type="button" class="seg-btn active" data-par="etoh_linear">EToH-Scaled (35+6R)</button>
+                  <button type="button" class="seg-btn" data-par="etoh_exp">Exponential (30+10·2<sup>R/4</sup>)</button>
+                  <button type="button" class="seg-btn" data-par="flat">Flat (60s / 120s)</button>
+                  <button type="button" class="seg-btn" data-par="real">Real Ep (11m / 22m)</button>
+                </div>
+                <div class="par-info-strip" id="par-info-strip"></div>
+              </div>
+              <div class="field full">
+                <label>
+                  <span>Time Bonus Mode <span id="speed-mode-hint" style="font-weight:400;"></span></span>
+                  <span id="speed-display">Global +25%</span>
+                </label>
+                <div class="pill-row" id="time-bonus-mode" style="margin-bottom:4px;">
+                  <button type="button" class="seg-btn active" data-tmode="global">Global Speed Tier</button>
+                  <button type="button" class="seg-btn" data-tmode="per_tier">Per-Fight Tier</button>
+                  <button type="button" class="seg-btn" data-tmode="per_timer">Per-Fight Timer (s.xx)</button>
+                </div>
+                <div class="pill-row" id="speed-preset-row">
+                  <button type="button" class="seg-btn" data-speed="0">Over Par (+0%)</button>
+                  <button type="button" class="seg-btn" data-speed="0.10">Bronze (+10%)</button>
+                  <button type="button" class="seg-btn active" data-speed="0.25">Silver (+25%)</button>
+                  <button type="button" class="seg-btn" data-speed="0.50">Gold (+50%)</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Revive / Continue KOs <span id="ko-penalty-display">0 pts</span></label>
+                <div class="stepper">
+                  <button type="button" id="ko-dec" aria-label="Decrease KOs">−</button>
+                  <span id="ko-val">0 KOs</span>
+                  <button type="button" id="ko-inc" aria-label="Increase KOs">+</button>
+                </div>
+              </div>
+              <div class="field" id="food-parfait-wrap">
+                <label>Fairy Parfaits Used (+500 unused) <span id="parfait-left"></span></label>
+                <div class="stepper">
+                  <button type="button" data-food-dec="parfait" aria-label="Decrease Parfaits">−</button>
+                  <span id="parfait-val">0</span>
+                  <button type="button" data-food-inc="parfait" aria-label="Increase Parfaits">+</button>
+                </div>
+              </div>
+              <div class="field" id="food-smoothie-wrap">
+                <label>Smoothie Cups Used (+300 unused) <span id="smoothie-left"></span></label>
+                <div class="stepper">
+                  <button type="button" data-food-dec="smoothie" aria-label="Decrease Smoothies">−</button>
+                  <span id="smoothie-val">0</span>
+                  <button type="button" data-food-inc="smoothie" aria-label="Increase Smoothies">+</button>
+                </div>
+              </div>
+              <div class="field" id="food-berry-wrap">
+                <label><span id="berry-label-name">Plain Berries Used</span> (+200 unused) <span id="berry-left"></span></label>
+                <div class="stepper">
+                  <button type="button" data-food-dec="berry" aria-label="Decrease Berries">−</button>
+                  <span id="berry-val">0</span>
+                  <button type="button" data-food-inc="berry" aria-label="Increase Berries">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-item"><input type="checkbox" id="opt-uncapped" /><span><strong>Uncap 15.00–17.99 Scale</strong><small>Unlocks Nil+, TooHard &amp; TooHard+</small></span></label>
+              <label class="toggle-item"><input type="checkbox" id="opt-two-phase" checked /><span><strong>2-Phase 22m Special (×1.5)</strong><small>Extra payout on double-length specials</small></span></label>
+              <label class="toggle-item"><input type="checkbox" id="opt-iron-chef" /><span><strong>Iron Chef (Zero Healing Lock)</strong><small>Forces 0 food used &amp; No-Snack (+10%)</small></span></label>
+              <label class="toggle-item" id="wrap-flat-ko-rank"><input type="checkbox" id="opt-flat-ko-rank" checked /><span><strong>Flat −5% Rank Penalty / KO</strong><small>Balances KOs on Lv. 1 vs. Lv. 10</small></span></label>
+              <label class="toggle-item"><input type="checkbox" id="opt-hardcore" /><span><strong>Hardcore No-Continue</strong><small>Locks Revive KOs to 0</small></span></label>
+              <label class="toggle-item"><input type="checkbox" id="opt-cafe-titles" checked /><span><strong>Café Titles &amp; Stars</strong><small>Sugar Crown, Master Baker, Head Chef…</small></span></label>
+              <label class="toggle-item"><input type="checkbox" id="opt-void-hud" /><span><strong>Void-Style Final Boss HUD</strong><small>Hides Lv. 8–10 / Rush finale with ???</small></span></label>
+              <label class="toggle-item" id="wrap-cap-the"><input type="checkbox" id="opt-cap-the" /><span><strong>Cap Non-"The" Scores &lt; 10.00</strong><small>Monotonic cap on No-Magic + "The"</small></span></label>
+            </div>
+            <div id="the-rule-notice"></div>
+          </section>
+
+          <section class="card">
+            <h2><span>4. Gauntlet Lineup (<span id="round-count-title">15</span> Rounds)</span><span class="sub-tag">Flawless · 0.01s Splits · KO Stop</span></h2>
+            <div class="round-actions">
+              <button type="button" class="mini-btn" id="btn-flawless-all">Mark Cleared Flawless</button>
+              <button type="button" class="mini-btn" id="btn-flawless-none">Clear Flawless</button>
+              <button type="button" class="mini-btn" id="btn-preset-casual">Casual Preset</button>
+              <button type="button" class="mini-btn" id="btn-preset-splus">S+ Crown Preset</button>
+              <button type="button" class="mini-btn" id="btn-preset-lateko">Deep KO Demo</button>
+             <button type="button" class="mini-btn" id="btn-shuffle-middle" title="Shuffle middle rounds">🔀 Shuffle Middle</button>
+              <button type="button" class="mini-btn" id="btn-kirby-paced" title="Curated sawtooth wave pacing with level-based locked finale">🎭 Kirby Paced</button>
+              <button type="button" class="mini-btn" id="btn-sort-asc" title="Sort active rounds by ascending EToH difficulty">↑ Sort Asc</button>
+            </div>
+            <div class="table-wrap"><table><thead id="round-thead"></thead><tbody id="round-tbody"></tbody></table></div>
+            <p class="footnote" id="round-footnote"></p>
+          </section>
+
+          <section class="card" id="compare-card">
+            <h2><span>All-Rulesets Comparison</span><span class="sub-tag">Click Row to Switch</span></h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Ruleset</th><th>Avg EToH</th><th>Total Par</th><th class="num">Score</th></tr></thead>
+                <tbody id="compare-tbody"></tbody>
+              </table>
+            </div>
+            <p class="footnote">Active ruleset matches your exact run; the other 3 apply your average speed ratio, flaw ratio, KO round, team mode, and healing ratio.</p>
+          </section>
+        </div>
+
+        <aside class="score-panel">
+          <section class="score-hero" id="score-hero">
+            <div class="score-top">
+              <div>
+                <div class="score-label" id="score-header-label">Final Calculated Score</div>
+                <div class="score-value" id="final-score">0</div>
+                <div class="pb-line" id="pb-line"></div>
+                <div class="score-sub" id="score-subline"></div>
+                <div class="cafe-title-line" id="cafe-title-line"></div>
+              </div>
+              <div class="rank-orb" id="rank-orb">
+                <div class="rk" id="rank-letter">S</div>
+                <div class="rk-sub" id="rank-pct">90%</div>
+                <div class="rank-stars" id="rank-stars"></div>
+              </div>
+            </div>
+
+            <div id="pin-compare-box"></div>
+
+            <div class="time-box" id="time-box">
+              <div>
+                <div class="time-main-lbl" id="time-main-lbl">Est. Total Clear Time</div>
+                <div class="time-main-val" id="time-main-val">~17:15.00</div>
+              </div>
+              <div class="time-side" id="time-side"></div>
+            </div>
+
+            <div id="outcome-message-box"></div>
+
+            <div class="rank-bar-wrap">
+              <div class="rank-bar-bg"><div class="rank-bar-fill" id="rank-bar-fill" style="width:0%"></div></div>
+              <div class="rank-bar-meta"><span id="rank-bar-left">Bonus %</span><span id="rank-bar-right">0%</span></div>
+            </div>
+
+            <div class="milestone-row" id="milestone-pills"></div>
+            <div class="breakdown" id="score-breakdown"></div>
+
+            <div class="round-actions" style="margin-top:11px; margin-bottom:0;">
+              <button type="button" class="mini-btn primary" id="btn-save-score">Save Run</button>
+              <button type="button" class="mini-btn" id="btn-pin-run">📌 Pin Run</button>
+              <button type="button" class="mini-btn" id="btn-copy-summary">Copy</button>
+              <button type="button" class="mini-btn" id="btn-dl-card">.txt</button>
+              <button type="button" class="mini-btn" id="btn-png-card" title="Download PNG Trophy Card">🖼️ PNG</button>
+              <button type="button" class="mini-btn" id="btn-print-card" title="Print Trophy Card">🖨️</button>
+              <button type="button" class="mini-btn" id="btn-undo-save" disabled>Undo</button>
+              <button type="button" class="mini-btn" id="btn-reset-run">Reset</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2><span>All 8 Rank Scales Preview</span><span class="sub-tag">Click to Apply</span></h2>
+            <div class="rank-preview-grid" id="rank-preview-grid"></div>
+          </section>
+
+          <section class="card">
+            <h2><span>EToH Equivalents &amp; Spike Graph</span><span class="sub-tag" id="etoh-cap-tag">0.00–14.99+</span></h2>
+            <div class="etoh-kpi-grid" id="etoh-kpis"></div>
+            <div class="spectrum-bar" id="spectrum-bar"></div>
+            <div class="spectrum-axis" id="spectrum-axis"></div>
+            <div class="spectrum-legend">
+              <span><i class="leg-dot" style="background:#fff;"></i>Cleared</span>
+              <span><i class="leg-dot" style="background:#ff3b6b;"></i>KO Stop</span>
+              <span><i class="leg-dot" style="background:#ffd166;"></i>Avg</span>
+              <span><i class="leg-dot" style="background:#5ef2a5;"></i>Effective</span>
+            </div>
+            <svg class="spike-svg" id="spike-svg" viewBox="0 0 360 158" role="img" aria-label="Round-by-round EToH difficulty spike graph"></svg>
+            <p class="footnote" id="etoh-estimate-note"></p>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <!-- TAB 2: CROWN GRID -->
+    <div class="tab-panel" id="tab-crowns">
+      <section class="card">
+        <h2><span>9 × 10 Character Crown Grid (Campaign Tracker)</span><span class="sub-tag">Click Any Cell to Jump</span></h2>
+        <div class="stat-pills" id="crown-stats"></div>
+        <div class="table-wrap"><table id="crown-table"></table></div>
+        <p class="footnote">
+          <strong>Legend:</strong> &nbsp;<code>·</code> Uncleared &nbsp;·&nbsp; <code>✓</code> Cleared &nbsp;·&nbsp; <code>★</code> Lv. 8+ 100% Clear &nbsp;·&nbsp; <code>👑</code> Gold Crown (S+ / SSS or Lv. 9) &nbsp;·&nbsp; <code>🌈</code> Lv. 10 Rainbow Fairy Crown &nbsp;·&nbsp; <code>🪽</code> Wingless badge &nbsp;·&nbsp; <code>17</code> Uncapped 17.99 clear.
+        </p>
+      </section>
+    </div>
+
+    <!-- TAB 3: ALL 111 EPISODES INDEX & CUSTOM DRAFT -->
+    <div class="tab-panel" id="tab-index">
+      <div class="two-col">
+        <section class="card">
+          <h2><span>All 111 Segments Catalog</span><span class="sub-tag" id="ep-index-count">111 / 111 shown</span></h2>
+          <div class="filter-bar">
+            <input type="text" id="ep-search" placeholder="Search episode title or # (e.g. cafe, #50, Shadow)…" aria-label="Search episodes" />
+            <select id="ep-season" class="compact"><option value="all">All Seasons</option><option value="1">Season 1 (72)</option><option value="2">Season 2 (39)</option></select>
+            <select id="ep-tag-filter" class="compact">
+              <option value="all">All Tags</option><option value="22m">22m Specials (9)</option>
+              <option value="the">"The" Titles (26)</option><option value="hol">Holidays (5)</option>
+              <option value="emo">Emotional (5)</option><option value="jump">No-Magic Jump ≥ 3.0</option>
+            </select>
+            <select id="ep-tier-filter" class="compact"><option value="all">All Tiers</option></select>
+            <select id="ep-sort" class="compact">
+              <option value="order">Sort: Broadcast #</option>
+              <option value="active_desc">Sort: Active Ruleset (Hardest)</option>
+              <option value="orig_desc">Sort: Standard (Hardest)</option>
+              <option value="nm_desc">Sort: No-Magic (Hardest)</option>
+              <option value="jump_desc">Sort: Biggest Jump</option>
+            </select>
+            <label class="mini-btn check-pill"><input type="checkbox" id="opt-uncapped-idx" /> Uncap 17.99</label>
+            <button type="button" class="mini-btn" id="btn-reset-filters">Reset</button>
+          </div>
+          <div class="ep-rules-note" id="ep-active-ruleset-note"></div>
+          <div class="tier-dist-bar" id="ep-dist-bar" title="Tier distribution of filtered episodes"></div>
+          <div class="table-wrap index-scroll">
+            <table>
+              <thead><tr><th>Ep</th><th>Episode &amp; Campaign Lv</th><th>Std</th><th>Std+"The"</th><th>No-Magic</th><th id="ep-nm-the-th">NM+"The"</th><th class="center">Custom</th></tr></thead>
+              <tbody id="ep-index-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span>Custom Draft Rush Builder</span><span class="sub-tag" id="custom-count-tag">0 rounds</span></h2>
+          <div class="round-actions">
+            <button type="button" class="mini-btn primary" id="btn-load-custom">Run in Calculator →</button>
+            <button type="button" class="mini-btn" id="btn-tpl-random">🎲 Random 10</button>
+            <button type="button" class="mini-btn" id="btn-tpl-hard">🔥 Top 10 Hardest</button>
+            <button type="button" class="mini-btn" id="btn-tpl-easy">🍰 10 Easiest</button>
+            <button type="button" class="mini-btn" id="btn-tpl-intense">⚡ Random Intense+</button>
+            <button type="button" class="mini-btn" id="btn-tpl-animals">🐾 Animal Chaos</button>
+            <button type="button" class="mini-btn" id="btn-clear-custom">Clear</button>
+          </div>
+          <div class="table-wrap index-scroll" id="custom-draft-wrap"></div>
+          <p class="footnote">Click <strong>+ Add</strong> on any episode (or load a template) to build a custom boss rush. Changes sync timers and flags live when Custom Draft is active.</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 4: LEADERBOARD, MARATHON & MATRIX -->
+    <div class="tab-panel" id="tab-board">
+      <section class="card">
+        <h2>
+          <span>Saved High-Score Board</span>
+          <span class="board-tools">
+            <label class="board-sort-lbl"><input type="checkbox" id="opt-sort-clears" checked /> Clears First</label>
+            <select id="board-filter" class="compact" aria-label="Filter board">
+              <option value="all">All Modes</option><option value="standard">Standard</option>
+              <option value="nomagic">No Magic</option><option value="std_the">Std + "The"</option><option value="nomagic_the">No-Magic + "The"</option>
+            </select>
+            <button type="button" class="mini-btn" id="btn-export-json">Export JSON</button>
+            <button type="button" class="mini-btn" id="btn-toggle-import">Import JSON</button>
+            <button type="button" class="mini-btn" id="btn-clear-board">Clear</button>
+          </span>
+        </h2>
+        <div id="import-box" style="display:none; margin-bottom:10px;">
+          <textarea id="import-textarea" placeholder="Paste exported JSON backup array here…"></textarea>
+          <div class="round-actions" style="margin-top:6px;">
+            <label class="board-sort-lbl"><input type="checkbox" id="opt-import-merge" checked /> Merge with existing (skip exact duplicates)</label>
+            <button type="button" class="mini-btn primary" id="btn-do-import">Load Backup</button>
+            <button type="button" class="mini-btn" id="btn-cancel-import">Cancel</button>
+          </div>
+        </div>
+        <div class="stat-pills" id="board-stats"></div>
+        <div class="table-wrap" id="board-wrap"></div>
+        <p class="footnote" id="board-footnote"></p>
+      </section>
+
+      <section class="card" style="margin-top:13px;">
+        <h2><span>Full 10-Level Campaign Marathon Totals</span><span class="sub-tag">All 99 Rounds Combined</span></h2>
+        <div class="marathon-grid" id="marathon-grid"></div>
+        <p class="footnote">Sums all 10 campaign levels back-to-back using your current <strong>Par Mode</strong>, <strong>2-Phase</strong>, <strong>Uncapped</strong>, and <strong>Cap Non-"The"</strong> toggles (Team ×1.00).</p>
+      </section>
+
+      <section class="card" style="margin-top:13px;">
+        <h2><span>Complete 10-Level EToH Reference Matrix</span><span class="sub-tag">Click Any Row to Jump</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lv</th><th>Difficulty</th><th class="center">Rounds</th><th>Rest Area</th><th>Standard Avg</th><th>No-Magic Avg</th><th>Std + "The" Avg</th><th>No-Magic + "The" Avg</th></tr></thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Live Play-Through Stopwatch Modal -->
+  <div class="modal-backdrop" id="live-modal" role="dialog" aria-modal="true" aria-labelledby="live-title">
+    <div class="modal-card">
+      <div class="sub-tag" id="live-stage-tag">ROUND 1 OF 15</div>
+      <h2 id="live-title" style="justify-content:center; margin-top:4px; font-size:1.35rem;">Round Title</h2>
+      <div id="live-badge-row" style="margin:6px 0;"></div>
+      <div class="live-progress" id="live-progress"></div>
+
+      <div id="live-fight-view">
+        <div class="live-clock" id="live-clock">00:00.00</div>
+        <div class="live-total" id="live-total">Total: 00:00.00 · Par: 01:10</div>
+        <div class="live-total" id="live-ghost-line" style="margin-top:3px;"></div>
+        <div class="live-pace-wrap">
+          <div class="live-pace-bar"><div class="live-pace-fill" id="live-pace-fill" style="width:0%"></div></div>
+          <div class="live-pace-label" id="live-pace-label">GOLD PACE (+50%)</div>
+        </div>
+        <div style="margin:10px 0;">
+          <label class="live-flaw-lbl"><input type="checkbox" id="live-flawless" /><span>Flawless Round (+20% bonus)</span></label>
+        </div>
+        <div class="round-actions" style="justify-content:center;">
+          <button type="button" class="mini-btn" id="live-pause">⏸ Pause</button>
+          <button type="button" class="mini-btn" id="live-revive">+1 Revive KO (−1,000)</button>
+          <button type="button" class="mini-btn primary" id="live-split">✅ Clear Round (Split!)</button>
+          <button type="button" class="mini-btn danger-arm" id="live-ko">💀 KO'd Here</button>
+        </div>
+        <div style="font-size:0.74rem; color:var(--muted);" id="live-run-stats"></div>
+        <div class="kbd-hints"><kbd>Space</kbd> Split / Next &nbsp;·&nbsp; <kbd>P</kbd> Pause &nbsp;·&nbsp; <kbd>F</kbd> Flawless &nbsp;·&nbsp; <kbd>Esc</kbd> Exit</div>
+      </div>
+
+      <div id="live-rest-view" style="display:none;">
+        <div class="live-total" id="live-rest-time" style="margin:6px 0 8px;"></div>
+        <p style="color:var(--muted); font-size:0.88rem; margin:6px 0 14px;">Rest Area! Spend a snack before the next boss, or skip to chase the <strong>No-Snack Crown</strong>.</p>
+        <div class="round-actions" id="live-food-btns" style="justify-content:center;"></div>
+        <button type="button" class="mini-btn primary" id="live-next-round" style="margin-top:8px;">Next Boss Round →</button>
+        <div class="kbd-hints"><kbd>Space</kbd> Next Boss &nbsp;·&nbsp; <kbd>Esc</kbd> Exit</div>
+      </div>
+
+      <div id="live-done-view" style="display:none;">
+        <div class="live-clock" id="live-done-score" style="font-size:2.3rem;">0 pts</div>
+        <div id="live-done-meta" style="font-size:0.9rem; font-weight:700; margin-bottom:8px;"></div>
+        <div id="live-done-quote" class="win-banner" style="text-align:left; margin:10px 0 14px;"></div>
+        <div class="round-actions" style="justify-content:center;">
+          <button type="button" class="mini-btn primary" id="live-done-save">Save Run &amp; Close</button>
+          <button type="button" class="mini-btn" id="live-done-close">Close (Inspect Splits)</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;" id="live-exit-wrap">
+        <button type="button" class="mini-btn" id="live-close">✕ Exit Simulator</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ctrl+K Command Palette Modal -->
+  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-labelledby="cmd-label">
+    <div class="modal-card cmd-card">
+      <div class="cmd-head">
+        <span class="sub-tag" id="cmd-label">Command Palette (Ctrl+K)</span>
+        <button type="button" class="mini-btn" id="cmd-close">Esc</button>
+      </div>
+      <input type="text" id="cmd-input" class="cmd-input" placeholder="Jump to any level, ruleset, action, or 111 episodes…" autocomplete="off" />
+      <div class="cmd-list" id="cmd-list" role="listbox"></div>
+      <div class="kbd-hints"><kbd>↑</kbd>/<kbd>↓</kbd> Navigate &nbsp;·&nbsp; <kbd>Enter</kbd> Run &nbsp;·&nbsp; <kbd>Esc</kbd> Close</div>
+    </div>
+  </div>
+</body>
+</html>
