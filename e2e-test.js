@@ -339,6 +339,8 @@ document.getElementById("cmd-close").click();
 document.querySelector('.tab-btn[data-tab="calc"]').click();
 document.querySelector('.lv-btn[data-lv="10"]').click();
 document.getElementById("btn-open-live").click();
+assert("Live Staging opens before Round 1", document.getElementById("live-stage-tag").textContent.includes("KITCHEN STAGING"));
+document.getElementById("live-ready-start").click();
 assert("Live Fight starts at Banked: 0 pts", document.getElementById("live-run-stats").textContent.includes("Banked: 0 pts"), document.getElementById("live-run-stats").textContent);
 document.getElementById("live-split").click();
 assert("Rest Area shows Banked 10,440 pts & No-Snack stake", document.getElementById("live-rest-time").textContent.includes("10,440 pts") && document.getElementById("live-rest-time").textContent.includes("No-Snack at stake"), document.getElementById("live-rest-time").textContent);
