@@ -539,6 +539,18 @@ const customSignature = titles => (titles || []).map(t => EP_BY_TITLE.get(t)?.id
     const sobFull = computeSumOfBest(fakeRounds, fullMap, "standard", false, "etoh_linear");
     eq("SoB full 4-round totalSec === 80", sobFull.totalSec, 80);
 
+    const customEasy = calcRun("standard", 1, baseOpts({ playlist: "custom", customTitles: ["Pizza Party!", "Copykitties!"] }), true);
+    const customHard = calcRun("standard", 1, baseOpts({ playlist: "custom", customTitles: ["Oopsie Doodle!", "The Legend of the Shadow Bean!"] }), true);
+    eq("Custom Draft easy clearBonus = 13,000", customEasy.clearBonus, 13000);
+    eq("Custom Draft hard clearBonus = 57,000", customHard.clearBonus, 57000);
+    ok("Custom Draft clearBonus scales with difficulty", customHard.clearBonus > customEasy.clearBonus);
+    eq("Custom Draft KO zeroes clearBonus", calcRun("standard", 1, baseOpts({ playlist: "custom", customTitles: ["Pizza Party!", "Copykitties!"], failRound: 2 }), true).clearBonus, 0);
+    const customSloppy = calcRun("standard", 1, baseOpts({
+      playlist: "custom", customTitles: ["Pizza Party!", "Copykitties!"],
+      speedPct: 0, usedParfait: 1, usedSmoothie: 2, usedBerry: 1, rankScale: "legacy"
+    }), true);
+    ok("Custom Draft Legacy bare clear stays < 90%", customSloppy.legacyPct < 90, customSloppy.legacyPct.toFixed(1));
+
     return results;
   }
 
