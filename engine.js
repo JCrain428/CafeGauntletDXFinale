@@ -300,7 +300,12 @@ const customSignature = titles => (titles || []).map(t => EP_BY_TITLE.get(t)?.id
       : clearedRounds.reduce((s, x) => s + x.spdBonus, 0);
 
     const flawlessTotal = clearedRounds.reduce((s, x) => s + x.flawBonus, 0);
-    const clearBonus = (failed || !eps.length) ? 0 : meta.clearBonus;
+    let clearBonus = (failed || eps.length === 0) ? 0 : meta.clearBonus;
+        // Dynamic custom bonus logic
+        if (opts.playlist === "custom" && !failed && eps.length > 0) {
+            const avgR = eps.reduce((s, ep) => s + getEpRating(ep, ruleset, opts.uncapped, opts.capNonThe), 0) / eps.length;
+            clearBonus = Math.round((avgR * 2500 * eps.length) + 10000);
+        }
 
     const usedP = opts.ironChef ? 0 : Math.min(opts.usedParfait, meta.parfait);
     const usedS = opts.ironChef ? 0 : Math.min(opts.usedSmoothie, meta.smoothie);
