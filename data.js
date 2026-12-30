@@ -241,7 +241,7 @@
     { id: "s2", label: "Season 2 Rush (12)", clearBonus: 120000, stock: [0,1,2], titles: ["Friendly Frank!","Runaway Rooster!","Ice Cream Funday!","Tricky Sticky Buns!","The Splat Spot!","Fairy Pop!","Cherry Delicious!","EZ-PZ!","Cutie Pie's Pizza Pies!","Sleepy Bean!","Hello, Marma Team!","The Legend of the Shadow Bean!"] },
     { id: "holiday", label: "Holiday Rush (5)", clearBonus: 25000, stock: [2,2,0], titles: ["The April Fools' Joke!","The Great Egg Hunt!","Fairy Happy Thanksgiving!","A Bean for Halloween!","The Sugar Plum Fairy!"] },
     { id: "emotional", label: "Emotional Rush (5)", clearBonus: 35000, stock: [1,2,0], titles: ["Dazzle's Tea-riffic Teapot!","Where's Cookie?","A Baby at Marmalady's!","Cricket's Forever Friend","Cutie Pie's Pizza Pies!"] },
-    { id: "custom", label: "Custom Draft", clearBonus: 50000, stock: [1,2,1], titles: null }
+    { id: "custom", label: "Custom Draft", clearBonus: 0, stock: [1,2,1], titles: null }
   ];
 
   const RANK_SCALES = [
