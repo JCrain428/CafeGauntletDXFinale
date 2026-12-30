@@ -38,13 +38,13 @@ function createDomEnv(rawHtml) {
     constructor(tag) {
       this.tagName = tag.toUpperCase();
       this.children = [];
+      this.childNodes = [];
       this.parentNode = null;
       this.attributes = {};
       this.listeners = {};
       this._className = "";
       this.classList = new FakeClassList(this);
       this.style = { setProperty() {}, display: "", width: "", background: "" };
-      this._text = "";
       this._value = undefined;
       this.checked = false;
       this.disabled = false;
@@ -82,28 +82,32 @@ function createDomEnv(rawHtml) {
     }
     set value(v) { this._value = String(v); }
     get textContent() {
-      if (!this.children.length) return this._text;
-      return this._text + this.children.map(c => c.textContent).join("");
+      return this.childNodes.map(n => typeof n === "string" ? n : (n ? n.textContent : "")).join("");
     }
-    set textContent(v) { this.children = []; this._text = String(v ?? ""); }
+    set textContent(v) {
+      this.children = [];
+      this.childNodes = [String(v ?? "")];
+    }
     get innerHTML() { return this._rawHtml || this.textContent; }
     set innerHTML(html) {
       this._rawHtml = String(html ?? "");
       this.children = [];
-      this._text = "";
+      this.childNodes = [];
       parseInto(this._rawHtml, this);
     }
     appendChild(child) {
       child.parentNode = this;
       this.children.push(child);
+      this.childNodes.push(child);
       if (child.id) byId.set(child.id, child);
       return child;
     }
     removeChild(child) {
       this.children = this.children.filter(c => c !== child);
+      this.childNodes = this.childNodes.filter(c => c !== child);
       child.parentNode = null;
     }
-remove() {
+    remove() {
       if (this.parentNode) this.parentNode.removeChild(this);
     }
     setAttribute(k, v) {
@@ -199,7 +203,7 @@ remove() {
     let m;
     while ((m = tagRe.exec(html)) !== null) {
       if (m[4]) {
-        stack[stack.length - 1]._text += decodeEnt(m[4]);
+        stack[stack.length - 1].childNodes.push(decodeEnt(m[4]));
         continue;
       }
       if (!m[2]) continue;
