@@ -1315,11 +1315,21 @@ if (res.isTimerMode) {
     ctx.fillStyle = "#cbbfe0";
     ctx.font = "600 14px 'Segoe UI', system-ui, sans-serif";
     const sob = computeSumOfBest(res.rounds, loadBestSplits(), state.ruleset, state.uncapped, state.parMode);
-  const sobNote = sob.totalSec !== null ? ` · SoB: ${fmtTime(sob.totalSec)}` : "";
-  const sideTime = res.failed
-    ? `Survived ${res.clearedCount}/${res.meta.rounds} rds (${fmtTime(res.elapsedTimeSec, !res.isTimerMode)})`
-    : `Par: ${fmtTime(res.totalParSec, true)} (${fmtDelta(res.clearTimeSec || 0, res.totalParSec, !res.isTimerMode).text})${sobNote}`;
-  ctx.fillText(sideTime, 62, 368);
+    ctx.fillStyle = "#cbbfe0";
+    ctx.font = "600 13px 'Segoe UI', system-ui, sans-serif";
+
+    if (res.failed) {
+      ctx.fillText(`Survived ${res.clearedCount}/${res.meta.rounds} rds`, 62, 362);
+      ctx.fillText(`Elapsed: ${fmtTime(res.elapsedTimeSec, !res.isTimerMode)}`, 62, 380);
+    } else {
+      const deltaObj = fmtDelta(res.clearTimeSec || 0, res.totalParSec, !res.isTimerMode);
+      ctx.fillText(`Par: ${fmtParShort(res.totalParSec)} (${deltaObj.text.replace(/ (under|over) par/, "")})`, 62, 362);
+      if (sob.totalSec !== null) {
+        ctx.fillText(`SoB: ${fmtTime(sob.totalSec)}`, 62, 380);
+      } else if (sob.recorded > 0) {
+        ctx.fillText(`SoB: ${sob.recorded}/${sob.total} splits set`, 62, 380);
+      }
+    }
 
     ctx.fillStyle = "#fff8fc";
     ctx.font = "800 20px 'Segoe UI', system-ui, sans-serif";
@@ -1545,7 +1555,11 @@ if (res.isTimerMode) {
 
     document.getElementById("live-stage-tag").textContent = live.phase === "rest"
       ? `REST AREA (BEFORE ROUND ${live.idx + 1}/${live.rounds.length})` : `ROUND ${live.idx + 1} OF ${live.rounds.length}`;
-    document.getElementById("live-title").textContent = live.phase === "rest" ? "Café Rest Counter" : isVoid ? "??? (Mystery Boss)" : ep.title;
+    document.getElementById("live-title").innerHTML = live.phase === "rest"
+      ? "Café Rest Counter"
+      : isVoid
+        ? `${esc(ep.title)} <span class="ep-tag boss-tag">MYSTERY BOSS REVEALED!</span>`
+        : esc(ep.title);
     document.getElementById("live-badge-row").innerHTML = live.phase === "rest" ? "" : isVoid ? `<span class="ep-tag void-tag shimmer">???</span>` : badgeHTML(ep.effR) + (ep.is22m ? ` <span class="ep-tag">22m ×1.5</span>` : "");
     document.getElementById("live-pause").textContent = live.paused ? "▶ Resume" : "⏸ Pause";
     document.getElementById("live-revive").disabled = state.hardcore;
