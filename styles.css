@@ -301,7 +301,7 @@ button.ep-tag.jump-chip:hover { background: rgba(87,217,255,0.35); }
 .kpi-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.45px; font-weight: 700; }
 .kpi-val { margin-top: 3px; font-weight: 900; }
 
-.spectrum-bar { position: relative; height: 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); }
+.spectrum-bar { position: relative; height: 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background-repeat: no-repeat; }
 .sp-dot { position: absolute; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 1.5px solid #140f1d; transform: translate(-50%, -50%); }
 .sp-dot.unreached { background: rgba(255,255,255,0.25); }
 .sp-dot.ko-dot { background: #ff3b6b; border-color: #fff; width: 11px; height: 11px; z-index: 2; }
