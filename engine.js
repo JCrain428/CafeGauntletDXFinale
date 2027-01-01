@@ -55,7 +55,7 @@
       const c = ETOH_TIERS[i].color;
       stops.push(`${c} ${((i / count) * 100).toFixed(2)}%`, `${c} ${(((i + 1) / count) * 100).toFixed(2)}%`);
     }
-    return `linear-gradient(90deg, ${stops.join(", ")})`;
+    return `linear-gradient(90deg, ${stops.join(", ")}) no-repeat`;
   }
 
   function rulesetDesc(id, uncapped) {
