@@ -855,8 +855,8 @@
     const dots = res.rounds.map((ep, idx) => (maskPeak && idx === res.rounds.length - 1) ? "" : `<div class="${ep.status==="ko"?"sp-dot ko-dot":ep.status==="unreached"?"sp-dot unreached":"sp-dot"}" style="left:${pos(ep.effR)};" title="${esc(ep.title)} — ${ep.effR.toFixed(2)} ${getTier(ep.effR).short}"></div>`).join("");
     spBar.innerHTML = dots + (res.clearedCount ? `<div class="sp-marker avg" style="left:${pos(res.avgR)};" title="Avg: ${res.avgR.toFixed(2)}"></div><div class="sp-marker eff${effOverflow?" overflow":""}" style="left:${pos(res.estEffectiveR)};" title="Effective: ${res.estEffectiveR.toFixed(2)}${effOverflow?" (past right edge!)":""}"></div>` : "");
     document.getElementById("spectrum-axis").innerHTML = state.uncapped
-      ? `<span>0 Eff</span><span>3 Hard</span><span>6 Int</span><span>9 Ext</span><span>12 Horr</span><span>15 Nil+</span><span>17.99 TH+</span>`
-      : `<span>0 Eff</span><span>3 Hard</span><span>6 Int</span><span>9 Ext</span><span>12 Horr</span><span>14.99 Nil</span>`;
+          ? `<span>0 Eff</span><span>3 Hard</span><span>6 Int</span><span>9 Ext</span><span>12 Horr</span><span>15 Nil+</span><span>18 TH+</span>`
+          : `<span>0 Eff</span><span>3 Hard</span><span>6 Int</span><span>9 Ext</span><span>12 Horr</span><span>15 Nil</span>`;
     renderSpikeSVG(res, maskPeak);
 
     const estTier = getTier(res.estEffectiveR);
