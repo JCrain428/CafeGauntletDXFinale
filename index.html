@@ -842,6 +842,7 @@
       </div>
       <div class="sm-header-actions">
         <button class="sm-btn" id="sm-arcade-btn" type="button">🔓 Arcade Bypass: OFF</button>
+        <button class="sm-btn" id="sm-locks-btn" type="button">🔒 Calc Locks: OFF</button>
         <button class="sm-btn gold" id="sm-ignition-btn" type="button" style="display:none;">✨ Replay "The" Reveal</button>
         <button class="sm-btn" id="sm-verify-btn" type="button">🧪 Verify Curve</button>
         <button class="sm-btn danger" id="sm-reset-btn" type="button">Reset Story</button>
@@ -1436,6 +1437,11 @@ const saveState = () => {
 
     document.getElementById("sm-arcade-btn").textContent = `🔓 Arcade Bypass: ${smState.arcadeUnlockAll ? "ON" : "OFF"}`;
     document.getElementById("sm-arcade-btn").classList.toggle("active", smState.arcadeUnlockAll);
+    const locksBtn = document.getElementById("sm-locks-btn");
+if (locksBtn) {
+  locksBtn.textContent = `🔒 Calc Locks: ${smState.enforceLocks ? "ON" : "OFF"}`;
+  locksBtn.classList.toggle("active", Boolean(smState.enforceLocks));
+}
     document.getElementById("sm-ignition-btn").style.display = hasUnlock("std_the") ? "inline-block" : "none";
 
     const root = document.getElementById("sm-content");
@@ -2229,6 +2235,18 @@ const saveState = () => {
     saveState();
     render();
     toast(smState.arcadeUnlockAll ? "🔓 Arcade Bypass ON — All Worlds & EX open" : "🔒 Arcade Bypass OFF — Story locks active");
+  });
+  document.getElementById("sm-locks-btn")?.addEventListener("click", () => {
+    smState.enforceLocks = !smState.enforceLocks;
+    saveState();
+    render();
+    toast(
+      smState.enforceLocks
+        ? (smState.arcadeUnlockAll
+            ? "🔒 Calc Locks ON (turn Arcade Bypass OFF to apply)"
+            : "🔒 Calc Locks ON — Calculator gated by Story unlocks")
+        : "🔓 Calc Locks OFF — Calculator wide open"
+    );
   });
   document.getElementById("sm-reset-btn").addEventListener("click", () => {
     if (!confirm("Reset Story Mode progress? (Your main calculator & SoB splits are untouched.)")) return;
