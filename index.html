@@ -954,6 +954,7 @@
     { key: "nomagic_the",    label: 'NM + "The" & Cap<10' },
     { key: "uncap",          label: "Uncap 15.00–17.99" },
     { key: "lv8",            label: "Lv. 8 Soul Melter" },
+    { key: "lv9",            label: "Lv. 9 Soul Melter EX" },
     { key: "lv10",           label: "Lv. 10 Soul Melter Z" }
   ];
 
@@ -1005,6 +1006,7 @@
       exCleared: [],
       unlocks: ["standard"],
       arcadeUnlockAll: false,
+      enforceLocks: false,
       finBestPairSec: null,
       finLastRun: null
     };
@@ -1025,8 +1027,18 @@
       return defaultState();
     }
   }
-  const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(smState)); } catch {} };
-
+const saveState = () => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(smState)); } catch {}
+    try {
+      window.dispatchEvent(new CustomEvent("cafestory:changed", {
+        detail: {
+          unlocks: [...smState.unlocks],
+          arcadeUnlockAll: Boolean(smState.arcadeUnlockAll),
+          enforceLocks: Boolean(smState.enforceLocks)
+        }
+      }));
+    } catch {} // safe if headless DOM lacks CustomEvent
+  };
   let smState = loadState();
   // balanceMax: 16 (Hybrid Balanced default) | 14 (Tight) | 18 (Loose) | 999 (Pure Tier)
   let ui = { tab: "worlds", worldFilter: "all", tagFilter: "all", search: "", uncap: false, capNonThe: false, balanceMax: 16 };
@@ -1678,7 +1690,7 @@
   function startSingleStage(title) {
     const e = entryByTitle(title);
     if (!e) return;
-    if (e.ov?.bookend === "fin1") return startFinalePair();
+    if (e.ov?.bookend === "fin1" || e.ov?.bookend === "fin2") return startFinalePair();
     openRunner({
       mode: "stage",
       label: `${catalog.worlds[e.world].code} · ${e.title}`,
@@ -1882,18 +1894,20 @@
         if (smState.finBestPairSec == null || totalSec < smState.finBestPairSec) smState.finBestPairSec = totalSec;
         smState.finLastRun = { finalScore, totalSec, soloSec: live.finSoloTimeSec, noSnack: !usedAny, kos: live.kos, voidCleared: live.finVoidCleared };
       }
-    } else if (live.mode === "ex" && live.exId) {
-      if (!smState.exCleared.includes(live.exId)) smState.exCleared.push(live.exId);
-      if (["EX-1", "EX-2", "EX-3"].every(id => smState.exCleared.includes(id))) {
-        grantUnlock("nomagic_the");
-        toast('🔓 No-Magic + "The" & Cap Non-"The" < 10.00 Unlocked!');
-      }
-      if (live.exId === "EX-F") {
-        grantUnlock("uncap");
-        grantUnlock("lv10");
-        toast("🌈 Uncap 15.00–17.99 & Lv. 10 Soul Melter Z Unlocked!");
-      }
-    }
+    } else if (live.mode === "ex" && live.exId && !smState.arcadeUnlockAll) {
+   if (!smState.exCleared.includes(live.exId)) smState.exCleared.push(live.exId);
+   if (["EX-1", "EX-2", "EX-3"].every(id => smState.exCleared.includes(id))) {
+     grantUnlock("nomagic_the");
+     grantUnlock("lv9");
+     toast('🔓 No-Magic + "The", Cap < 10.00 & Lv. 9 Soul Melter EX Unlocked!');
+   }
+   if (live.exId === "EX-F") {
+     grantUnlock("uncap");
+     grantUnlock("lv9"); // safety if jumping straight to EX-F in a migrated save
+     grantUnlock("lv10");
+     toast("🌈 Uncap 15.00–17.99 & Lv. 10 Soul Melter Z Unlocked!");
+   }
+ }
 
     saveState();
     live.result = { finalScore, totalSec, unusedFood, noSnackBonus, usedAny, mult, koPen };
@@ -2316,7 +2330,13 @@
     tabBar.appendChild(btn);
   }
 
-  window.CafeStory = { open: openOverlay, verify, getCatalog: () => (catalog = buildCatalog()), getState: () => smState };
+  window.CafeStory = {
+    open: openOverlay,
+    verify,
+    getCatalog: () => (catalog = buildCatalog()),
+    getState: () => smState,
+    isUnlocked: hasUnlock
+  };
 
   const boot = () => {
     catalog = buildCatalog();
