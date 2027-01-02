@@ -927,17 +927,17 @@
     { title: "The Queen of Quiche!",           isMajorBoss: true,  note: "Key Boss — Ms. Marmalady mayor duel" },
     { title: "The Takeout Window!",            trial: true, forceNoWings: true,  wingsBonus: 0.35, note: "Trial: Wings glued inside café (+0.35 Story adjustment)" },
     { title: "The Sugar Plum Fairy!",          isMajorBoss: true,  note: "Key 22m Boss — 0-snack clear unlocks Iron Chef!" },
-    { title: "Rebel Without a Whisk!",         trial: true, forceNoMagic: true,  nmCapStory: 9.85, note: "Trial: Magic whisk lost (uses real No-Magic rating, ≤9.85)" },
+    { title: "Rebel Without a Whisk!",         trial: true, forceNoMagic: true,  nmCapStory: 9.85, note: "Trial: Magic whisk lost (uses real No-Magic rating, ≤9.85 Ext)" },
     { title: "The Towering Tower of Crepes!",  isMajorBoss: true,  note: "Key 22m Boss — Chef Belle Legume showdown" },
-    { title: "A Bean for Halloween!",          isMajorBoss: true,  note: "Key 22m Boss — spooky blackout crisis" },
-    { title: "The Fairy Bean Adventure!",      trial: true, isMajorBoss: true, forceNoMagic: true, nmCapStory: 9.95, unlocks: ["nomagic"], note: "Key 22m Trial: Beans depleted (real No-Magic, ≤9.95) → unlocks No Magic & Wings!" },
+    { title: "A Bean for Halloween!",          isMajorBoss: true,  note: "Key 22m Boss — spooky Halloween crisis" },
+    { title: "The Fairy Bean Adventure!",      trial: true, isMajorBoss: true, forceNoMagic: true, nmCapStory: 9.95, unlocks: ["nomagic"], note: "Key 22m Trial: Beans depleted (real No-Magic, ≤9.95 Ext) → unlocks No Magic & Wings!" },
     { title: "Oopsie Doodle!",                 isMajorBoss: true,  note: "Key 22m Boss — chaos imp (0-KO unlocks Hardcore!)" },
     { title: "Cutie Pie's Pizza Pies!",        isMajorBoss: true,  note: "Key 22m Boss — pizza truck rescue" },
     { title: "Sleepy Bean!",                   trial: true, forceTeam: "cricket", soloBonus: 0.75, unlocks: ["solo_cricket"], note: "Trial: Forced Solo Cricket (+0.75 Story adjustment) → unlocks Solo Cricket (×1.50)!" },
     { title: "Fairy Pop!",                     isMajorBoss: true,  note: "Key 22m Boss — 5-Bad-Bean talent-show gauntlet" },
-    { title: "The Glowberry Fairy!",           isMajorBoss: true,  note: "Mythic Storybook Boss — Page #25 prelude" },
-    { title: "Hello, Marma Team!",             bookend: "fin1",  trial: true, forceTeam: "solo", lockSnacks: true, soloBonus: 0.60, silentUnlock: "solo", note: "Act I: Forced Solo · Kitchen closed (clamped ≥ last main stage, ≤10.25) → unlocks Solo (×1.25)" },
-    { title: "The Legend of the Shadow Bean!", bookend: "fin2",  isMajorBoss: true, voidPhase2: true, noMidBreak: true, unlocks: ["std_the", "void_hud", "lv8", "broadcast_rush", "world_ex"], note: "Act II: Unadjusted 10.35 Terr ceiling · Phase 2 Void HUD blackout!" }
+    { title: "The Glowberry Fairy!",           isMajorBoss: true,  note: "Mythic Storybook Boss — glowing fairy legend" },
+    { title: "Hello, Marma Team!",             bookend: "fin1",  trial: true, forceTeam: "solo", lockSnacks: true, soloBonus: 0.60, silentUnlock: "solo", note: "Act I: Forced Solo · Kitchen closed · leads into FIN-2 → unlocks Solo (×1.25)!" },
+    { title: "The Legend of the Shadow Bean!", bookend: "fin2",  isMajorBoss: true, voidPhase2: true, noMidBreak: true, unlocks: ["std_the", "void_hud", "lv8", "broadcast_rush", "world_ex"], note: 'Act II: Unadjusted 10.35 Terr · Phase 2 Void HUD blackout → unlocks Std+"The", Void HUD, Lv. 8 & World EX!' }
   ];
 
   const ALL_UNLOCK_META = [
@@ -1516,7 +1516,7 @@ if (locksBtn) {
             </span>
           </div>
           <div class="sm-progress"><div style="width:${pct}%"></div></div>
-          <div style="font-size:12px;color:var(--sm-muted);"><b>Boss:</b> ${esc(w.bossTitle)}</div>
+          <div style="font-size:12px;color:var(--sm-muted);"><b>Boss:</b> The Pit of Shadows EX (14.99 Nil · Void HUD)</div>
           <div style="font-size:11px;color:#ffe78a;"><b>Unlock:</b> ${esc(w.reward)}</div>
           <div style="display:flex;gap:8px;margin-top:auto;">
             <button class="sm-btn" data-sm-jump-world="${w.id}">View Stages</button>
@@ -1535,13 +1535,13 @@ if (locksBtn) {
         <div class="sm-world-head">
           <div>
             <h3>EX · The Shadowed Kitchens</h3>
-            <div class="band">Ascending Post-Game · 10.00 → 14.95 Nil</div>
+            <div class="band">Ascending Post-Game · 10.00 → 14.99 Nil</div>
           </div>
           <span class="sm-pill" style="background:#2f0f3d;color:#f3c4ff;">${exDone}/4</span>
         </div>
         <div class="sm-progress"><div style="width:${Math.round((exDone / 4) * 100)}%"></div></div>
         <div style="font-size:12px;color:var(--sm-muted);"><b>Order:</b> EX-1 → EX-2 (std_the) → EX-3 (nomagic) → EX-F</div>
-        <div style="font-size:11px;color:#f3c4ff;"><b>Unlock:</b> NM + "The" · Uncap 17.99 · Lv. 10 Z</div>
+        <div style="font-size:11px;color:#f3c4ff;"><b>Unlock:</b> NM + "The" · Lv. 9 · Uncap 17.99 · Lv. 10 Z</div>
         <button class="sm-btn primary" data-sm-tab="ex">Open World EX →</button>
       </div>`;
 
@@ -1680,7 +1680,7 @@ if (locksBtn) {
       <div class="sm-world-card ex">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;">
           <div>
-            <h3 style="margin:0;">World EX Mastery: ${masteryCount} / 3 → Unlocks NM + "The"</h3>
+            <h3 style="margin:0;">World EX Mastery: ${masteryCount} / 3 → Unlocks NM + "The", Cap &lt;10 &amp; Lv. 9</h3>
             <div style="font-size:12px;color:var(--sm-muted);">Ascending ladder: <b>EX-1</b> (10.00 Terr) → <b>EX-2</b> (<code>std_the</code>) → <b>EX-3</b> (<code>nomagic</code> 14.95 Nil) → <b>EX-F</b> (<code>nomagic_the</code> Void + 0 Snacks).</div>
           </div>
           <div style="display:flex;gap:8px;">
