@@ -180,7 +180,49 @@
     pinnedRun: null,
     lastSavedBoardBackup: null
   };
+const STORY_KEY = "butterbean_story_mode_v1";
 
+function readStoryGate() {
+  if (window.CafeStory?.getState) return window.CafeStory.getState();
+  try {
+    const raw = localStorage.getItem(STORY_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function isStoryUnlocked(key) {
+  const s = readStoryGate();
+  // Fail OPEN if Story Mode isn't present, gating isn't enabled, or Arcade Bypass is ON
+  // (keeps calculator-only users and e2e-test.js green!)
+  if (!s || !s.enforceLocks || s.arcadeUnlockAll) return true;
+  return Array.isArray(s.unlocks) && s.unlocks.includes(key);
+}
+function enforceStoryLocks() {
+  // Levels: lock Lv. 10 until EX-F (or Lv. 9 clear), Lv. 9 until EX-1..3 (or Lv. 8 clear), etc.
+  if (state.lv === 10 && !isStoryUnlocked("lv10")) {
+    state.lv = isStoryUnlocked("lv9") ? 9 : isStoryUnlocked("lv8") ? 8 : 7;
+  } else if (state.lv === 9 && !isStoryUnlocked("lv9")) {
+    state.lv = isStoryUnlocked("lv8") ? 8 : 7;
+  } else if (state.lv === 8 && !isStoryUnlocked("lv8")) {
+    state.lv = 7;
+  }
+
+  // Rulesets & Toggles (keep whatever matches your real state keys)
+  if (state.ruleset !== "standard" && !isStoryUnlocked(state.ruleset)) state.ruleset = "standard";
+  if (state.uncapped && !isStoryUnlocked("uncap")) state.uncapped = false;
+  if (state.team === "cricket" && !isStoryUnlocked("solo_cricket")) state.team = "team";
+  if (state.team === "solo" && !isStoryUnlocked("solo")) state.team = "team";
+  if (state.voidHud && !isStoryUnlocked("void_hud")) state.voidHud = false;
+  if (state.ironChef && !isStoryUnlocked("iron_chef")) state.ironChef = false;
+  if (state.hardcore && !isStoryUnlocked("hardcore")) state.hardcore = false;
+}
+// Re-sync Ultimate Choice live whenever Story unlocks something or Arcade Bypass flips
+window.addEventListener("cafestory:changed", () => {
+  enforceStoryLocks();
+  renderAll(); // swap for your real UI render call
+});
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById("toast-float");
@@ -493,11 +535,17 @@
     document.getElementById("level-selector").innerHTML = LEVELS.map(m => {
       const eps = LINEUP_TITLES[state.ruleset][m.lv].map(t => EP_BY_TITLE.get(t)).filter(Boolean);
       const avg = eps.reduce((s, e) => s + getEpRating(e, state.ruleset, state.uncapped, state.capNonThe), 0) / eps.length;
-      const flames = m.lv === 10 ? "👑🔥" : m.lv >= 8 ? "💜🔥" : m.lv >= 5 ? "🔥" : "✨";
-      const act = state.lv === m.lv;
-      return `<button type="button" class="lv-btn ${act ? "active" : ""}" data-lv="${m.lv}" style="--lv-color:${m.color};" aria-pressed="${act}">
-        <div class="lv-flame">${flames}</div><div class="lv-num">Lv. ${m.lv}</div>
-        <div class="lv-name">${esc(m.name)}</div><div class="lv-meta">${m.rounds} rds · ${avg.toFixed(1)}</div>
+      const locked = m.lv >= 8 && !isStoryUnlocked(`lv${m.lv}`);
+      const lockTip = locked
+        ? (m.lv === 10 ? "Unlock by clearing World EX-Finale (or Lv. 9)"
+          : m.lv === 9 ? "Unlock by clearing EX-1..EX-3 (or Lv. 8)"
+          : "Unlock by clearing Story Mode Finale (FIN-2)")
+        : "";
+      const flames = locked ? "🔒" : m.lv === 10 ? "👑🔥" : m.lv >= 8 ? "💜🔥" : m.lv >= 5 ? "🔥" : "✨";
+      const act = !locked && state.lv === m.lv;
+      return `<button type="button" class="lv-btn ${act ? "active" : ""} ${locked ? "locked" : ""}" data-lv="${m.lv}" style="--lv-color:${m.color};${locked ? "opacity:.45;cursor:not-allowed;" : ""}" aria-pressed="${act}" aria-disabled="${locked}" ${locked ? `disabled title="${esc(lockTip)}"` : ""}>
+        <div class="lv-flame">${flames}</div><div class="lv-num">${locked ? "🔒 " : ""}Lv. ${m.lv}</div>
+        <div class="lv-name">${esc(m.name)}</div><div class="lv-meta">${locked ? "Locked" : `${m.rounds} rds · ${avg.toFixed(1)}`}</div>
       </button>`;
     }).join("");
 
@@ -1101,6 +1149,7 @@
   }
 
   function renderAll() {
+  enforceStoryLocks();
   syncPerFightArrays();
   recordHistorySnapshot();
   const res = calcRun(state.ruleset, state.lv, state, true);
