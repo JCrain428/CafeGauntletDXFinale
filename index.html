@@ -1196,31 +1196,98 @@ const saveState = () => {
     return Math.min(9, Math.max(0, Math.floor(list[Math.floor(list.length / 2)].storyR)));
   }
 
-  function buildWorldRewards(mainGroups) {
+  function getPresetUnlocks(entriesByTitle) {
+    const rawPl = window.CafeData?.PLAYLISTS;
+    const list = Array.isArray(rawPl)
+      ? rawPl
+      : rawPl && typeof rawPl === "object"
+        ? Object.entries(rawPl).map(([id, v]) => (typeof v === "object" ? { id, ...v } : { id, name: String(v) }))
+        : [];
+
+    const presets = [];
+    let hasCustom = false;
+
+    list.forEach((p, idx) => {
+      const id = String(p.id || p.key || p.slug || idx).toLowerCase();
+      const name = String(p.name || p.title || p.label || id).trim();
+      if (id === "campaign" || /^campaign$/i.test(name)) return; // already Lv. 1–10
+      if (id === "custom" || /custom/i.test(name)) { hasCustom = name; return; }
+
+      // Compute preset average difficulty if titles/episode list is present
+      const rawEps = p.titles || p.eps || p.episodes || p.items || [];
+      const ratings = Array.isArray(rawEps)
+        ? rawEps.map(t => {
+            const title = typeof t === "string" ? t : (t?.title || t?.name || "");
+            return entriesByTitle.get(norm(title))?.std;
+          }).filter(Number.isFinite)
+        : [];
+      const avgR = ratings.length
+        ? ratings.reduce((a, b) => a + b, 0) / ratings.length
+        : null;
+
+      presets.push({ id, name, avgR, idx });
+    });
+
+    // Sort known difficulties ascending; keep declaration order if avgR unknown
+    presets.sort((a, b) => {
+      if (a.avgR != null && b.avgR != null) return a.avgR - b.avgR;
+      return a.idx - b.idx;
+    });
+
+    return { presets, hasCustom };
+  }
+
+  function buildWorldRewards(mainGroups, entries) {
     const n = mainGroups.length;
     const rewards = Array.from({ length: n }, () => []);
-    // Place Lv. 2..Lv. 7 once each, evenly spaced across W1..WN
-    const usedSlots = new Set();
+    const entriesByTitle = new Map(entries.map(e => [norm(e.title), e]));
+
+    // 1. Place Lv. 2..Lv. 7 evenly across W1..WN
+    const lvSlots = new Set();
     for (let lv = 2; lv <= Math.min(7, n + 1); lv++) {
-      let slot = Math.round(((lv - 2) / Math.max(1, 5)) * (n - 1));
-      while (usedSlots.has(slot) && slot < n - 1) slot++;
-      while (usedSlots.has(slot) && slot > 0) slot--;
-      usedSlots.add(slot);
+      let slot = Math.round(((lv - 2) / 5) * (n - 1));
+      while (lvSlots.has(slot) && slot < n - 1) slot++;
+      while (lvSlots.has(slot) && slot > 0) slot--;
+      lvSlots.add(slot);
       rewards[slot].push(`Ultimate Choice Lv. ${lv}`);
     }
-    // Fill remaining worlds with unique secondary unlocks (zero duplicates!)
-    const extras = [
-      "Bonus Rush Pack I",
-      "EToH-Exp Par Curve",
-      "Bonus Rush Pack II",
-      "Bonus Rush Pack III",
-      "Custom Draft Preview"
-    ];
-    let exIdx = 0;
-    for (let i = 0; i < n; i++) {
-      if (!rewards[i].length) rewards[i].push(extras[exIdx++] || "Mastery Checkpoint");
+
+    // 2. Map real presets from window.CafeData.PLAYLISTS to their closest difficulty world
+    const { presets, hasCustom } = getPresetUnlocks(entriesByTitle);
+    const rushUsed = new Set();
+    const worldMids = mainGroups.map(g => (g[0].storyR + g[g.length - 1].storyR) / 2);
+
+    // Reserve the last main world before FIN for Custom Draft if present
+    if (hasCustom && n > 0) {
+      rewards[n - 1].push(hasCustom);
+      rushUsed.add(n - 1);
     }
-    // Dynamically attach episode-specific unlocks to the EXACT world containing them!
+
+    presets.forEach((p, i) => {
+      let target = Math.round(((i + 0.5) / Math.max(1, presets.length)) * Math.max(1, n - 1));
+      if (p.avgR != null) {
+        let bestD = Infinity;
+        worldMids.forEach((mid, wIdx) => {
+          const penalty = rushUsed.has(wIdx) ? 1.5 : 0; // gently avoid stacking two rushes
+          const d = Math.abs(mid - p.avgR) + penalty;
+          if (d < bestD) { bestD = d; target = wIdx; }
+        });
+      } else {
+        while (rushUsed.has(target) && target < n - 1) target++;
+      }
+      rushUsed.add(target);
+      rewards[target].push(p.name);
+    });
+
+    // 3. Put EToH-Exp Par Curve on any world still empty (e.g. a non-Lv, non-rush slot)
+    let parAdded = false;
+    for (let i = 0; i < n; i++) {
+      if (!rewards[i].length) {
+        rewards[i].push(!parAdded ? (parAdded = true, "EToH-Exp Par Curve") : "Mastery Checkpoint");
+      }
+    }
+
+    // 4. Dynamically attach canonical episode unlocks to whichever world contains them
     mainGroups.forEach((grp, i) => {
       const titles = new Set(grp.map(e => e.title));
       if (titles.has("The Sugar Plum Fairy!"))     rewards[i].push("Iron Chef (0-snack)");
@@ -1228,6 +1295,7 @@ const saveState = () => {
       if (titles.has("Oopsie Doodle!"))            rewards[i].push("Hardcore (0-KO)");
       if (titles.has("Sleepy Bean!"))              rewards[i].push("Solo Cricket (×1.50)");
     });
+
     return rewards;
   }
 
@@ -1339,7 +1407,7 @@ const saveState = () => {
     const nameTotals = {};
     baseNames.forEach(n => { nameTotals[n] = (nameTotals[n] || 0) + 1; });
     const nameSeen = {};
-    const rewardLists = buildWorldRewards(mainGroups);
+    const rewardLists = buildWorldRewards(mainGroups, entries);
 
     mainGroups.forEach((grp, idx) => {
       const wId = idx + 1;
