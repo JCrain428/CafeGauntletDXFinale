@@ -1133,19 +1133,25 @@ const saveState = () => {
     let groups = [...tierMap.keys()].sort((a, b) => a - b).map(k => tierMap.get(k));
 
     if (maxSize < 900) {
-      // Step 2: Merge thin buckets (< minSize) into the smaller adjacent neighbor
+      // Step 2: Merge thin buckets (< minSize), never spanning > 2 adjacent tiers (unless <= 2 stages)
+      const tierSpanOk = (a, b) => {
+        if (a.length <= 2 || b.length <= 2) return true;
+        return Math.floor(b[b.length - 1].storyR) - Math.floor(a[0].storyR) <= 1;
+      };
       let merged = true;
       while (merged && groups.length > 1) {
         merged = false;
-        const smallIdx = groups.findIndex(g => g.length < minSize);
+        const smallIdx = groups.findIndex((g, idx) => {
+          if (g.length >= minSize) return false;
+          const canLeft = idx > 0 && tierSpanOk(groups[idx - 1], g);
+          const canRight = idx < groups.length - 1 && tierSpanOk(g, groups[idx + 1]);
+          return canLeft || canRight;
+        });
         if (smallIdx !== -1) {
-          if (smallIdx === 0) {
-            groups[1] = groups[0].concat(groups[1]);
-            groups.splice(0, 1);
-          } else if (smallIdx === groups.length - 1) {
-            groups[smallIdx - 1] = groups[smallIdx - 1].concat(groups[smallIdx]);
-            groups.splice(smallIdx, 1);
-          } else if (groups[smallIdx - 1].length <= groups[smallIdx + 1].length) {
+          const canLeft = smallIdx > 0 && tierSpanOk(groups[smallIdx - 1], groups[smallIdx]);
+          const canRight = smallIdx < groups.length - 1 && tierSpanOk(groups[smallIdx], groups[smallIdx + 1]);
+          const mergeLeft = canLeft && (!canRight || groups[smallIdx - 1].length <= groups[smallIdx + 1].length);
+          if (mergeLeft) {
             groups[smallIdx - 1] = groups[smallIdx - 1].concat(groups[smallIdx]);
             groups.splice(smallIdx, 1);
           } else {
@@ -1239,6 +1245,7 @@ const saveState = () => {
 
   function buildWorldRewards(mainGroups, entries) {
     const n = mainGroups.length;
+    if (!n) return [];
     const rewards = Array.from({ length: n }, () => []);
     const entriesByTitle = new Map(entries.map(e => [norm(e.title), e]));
 
@@ -1252,15 +1259,28 @@ const saveState = () => {
       rewards[slot].push(`Ultimate Choice Lv. ${lv}`);
     }
 
-    // 2. Map real presets from window.CafeData.PLAYLISTS to their closest difficulty world
+    // 2. Attach canonical episode unlocks FIRST so presets/Custom avoid crowding that world
+    mainGroups.forEach((grp, i) => {
+      const titles = new Set(grp.map(e => e.title));
+      if (titles.has("The Sugar Plum Fairy!"))     rewards[i].push("Iron Chef (0-snack)");
+      if (titles.has("The Fairy Bean Adventure!")) rewards[i].push("No Magic & Wings");
+      if (titles.has("Oopsie Doodle!"))            rewards[i].push("Hardcore (0-KO)");
+      if (titles.has("Sleepy Bean!"))              rewards[i].push("Solo Cricket (×1.50)");
+    });
+
+    // 3. Map real presets from window.CafeData.PLAYLISTS to their closest difficulty world
     const { presets, hasCustom } = getPresetUnlocks(entriesByTitle);
     const rushUsed = new Set();
     const worldMids = mainGroups.map(g => (g[0].storyR + g[g.length - 1].storyR) / 2);
 
-    // Reserve the last main world before FIN for Custom Draft if present
-    if (hasCustom && n > 0) {
-      rewards[n - 1].push(hasCustom);
-      rushUsed.add(n - 1);
+    // Reserve Custom Draft for the least-crowded of the last 3 main worlds
+    if (hasCustom) {
+      let bestSlot = n - 1;
+      for (let i = Math.max(0, n - 3); i < n; i++) {
+        if (rewards[i].length < rewards[bestSlot].length) bestSlot = i;
+      }
+      rewards[bestSlot].push(hasCustom);
+      rushUsed.add(bestSlot);
     }
 
     presets.forEach((p, i) => {
@@ -1268,7 +1288,7 @@ const saveState = () => {
       if (p.avgR != null) {
         let bestD = Infinity;
         worldMids.forEach((mid, wIdx) => {
-          const penalty = rushUsed.has(wIdx) ? 1.5 : 0; // gently avoid stacking two rushes
+          const penalty = (rushUsed.has(wIdx) ? 1.5 : 0) + rewards[wIdx].length * 0.35;
           const d = Math.abs(mid - p.avgR) + penalty;
           if (d < bestD) { bestD = d; target = wIdx; }
         });
@@ -1279,26 +1299,23 @@ const saveState = () => {
       rewards[target].push(p.name);
     });
 
-    // 3. Put EToH-Exp Par Curve on any world still empty (e.g. a non-Lv, non-rush slot)
-    let parAdded = false;
+    // 4. Fill any remaining empty world with real Par Curves / Rest-Area tiers from Handoff.txt
+    const fallbackExtras = [
+      "EToH-Exp Par Curve",
+      "Flat (60s/120s) Par Curve",
+      "Real-Time (11m/22m) Par Curve",
+      "Smoothie (+300) Rest Flavor",
+      "Parfait (+500) Rest Flavor"
+    ];
+    let exIdx = 0;
     for (let i = 0; i < n; i++) {
       if (!rewards[i].length) {
-        rewards[i].push(!parAdded ? (parAdded = true, "EToH-Exp Par Curve") : "Mastery Checkpoint");
+        rewards[i].push(fallbackExtras[exIdx++] || "World Clear Milestone");
       }
     }
 
-    // 4. Dynamically attach canonical episode unlocks to whichever world contains them
-    mainGroups.forEach((grp, i) => {
-      const titles = new Set(grp.map(e => e.title));
-      if (titles.has("The Sugar Plum Fairy!"))     rewards[i].push("Iron Chef (0-snack)");
-      if (titles.has("The Fairy Bean Adventure!")) rewards[i].push("No Magic & Wings");
-      if (titles.has("Oopsie Doodle!"))            rewards[i].push("Hardcore (0-KO)");
-      if (titles.has("Sleepy Bean!"))              rewards[i].push("Solo Cricket (×1.50)");
-    });
-
     return rewards;
   }
-
   function buildCatalog() {
     const raw = window.CafeData?.ALL_EPS;
     const warnings = [];
@@ -1584,7 +1601,7 @@ if (locksBtn) {
             </span>
           </div>
           <div class="sm-progress"><div style="width:${pct}%"></div></div>
-          <div style="font-size:12px;color:var(--sm-muted);"><b>Boss:</b> The Pit of Shadows EX (14.99 Nil · Void HUD)</div>
+          <div style="font-size:12px;color:var(--sm-muted);"><b>Boss:</b> ${esc(w.bossTitle)}</div>
           <div style="font-size:11px;color:#ffe78a;"><b>Unlock:</b> ${esc(w.reward)}</div>
           <div style="display:flex;gap:8px;margin-top:auto;">
             <button class="sm-btn" data-sm-jump-world="${w.id}">View Stages</button>
