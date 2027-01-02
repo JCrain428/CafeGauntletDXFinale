@@ -473,9 +473,9 @@
     </div>
   </div>
   <!-- =========================================================================
-     BUTTERBEAN'S CAFÉ: THE ULTIMATE CHOICE — STORY MODE PATCH (OPTION B · A+)
-     Paste immediately before </body> in index.html.
-     Zero modifications required to data.js, engine.js, app.js, or styles.css.
+     BUTTERBEAN'S CAFÉ: THE ULTIMATE CHOICE — STORY MODE PATCH v2 (OPTION B · A+)
+     Hybrid World Balancing + Honest Trial Difficulties + Strict Curve Verify
+     Replace your previous Story Mode patch immediately before </body>.
      ========================================================================= -->
 <style id="sm-styles">
   :root {
@@ -489,8 +489,6 @@
     --sm-gold: #ffd447;
     --sm-cyan: #00e5ff;
     --sm-good: #76f542;
-    --sm-warn: #ff9a2e;
-    --sm-bad: #ff4f2e;
   }
 
   #sm-fab {
@@ -529,7 +527,7 @@
   #sm-overlay.open { display: flex; }
 
   .sm-shell {
-    width: min(1320px, 100%);
+    width: min(1340px, 100%);
     max-height: 100%;
     background: var(--sm-bg);
     border: 1px solid var(--sm-line);
@@ -552,7 +550,6 @@
   }
   .sm-title h2 { margin: 0; font-size: 19px; letter-spacing: 0.2px; }
   .sm-title small { color: var(--sm-muted); font-size: 12px; }
-
   .sm-header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
   .sm-btn {
@@ -578,20 +575,23 @@
     padding: 16px 20px 24px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
 
   .sm-subtabs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    align-items: center;
+    justify-content: space-between;
     border-bottom: 1px solid var(--sm-line);
     padding-bottom: 10px;
   }
+  .sm-subtab-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
   .sm-stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
     gap: 10px;
   }
   .sm-stat {
@@ -602,6 +602,7 @@
   }
   .sm-stat .lbl { font-size: 11px; color: var(--sm-muted); text-transform: uppercase; letter-spacing: 0.5px; }
   .sm-stat .val { font-size: 18px; font-weight: 800; margin-top: 3px; }
+  .sm-stat .sub { font-size: 11px; color: var(--sm-muted); margin-top: 2px; }
 
   .sm-unlock-strip {
     display: flex;
@@ -646,12 +647,12 @@
     padding: 7px 10px;
     font-size: 12px;
   }
-  .sm-controls input[type="search"] { flex: 1; min-width: 180px; }
+  .sm-controls input[type="search"] { flex: 1; min-width: 170px; }
   .sm-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
 
   .sm-worlds-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
     gap: 12px;
   }
   .sm-world-card {
@@ -674,7 +675,7 @@
   }
   .sm-world-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .sm-world-head h3 { margin: 0; font-size: 15px; }
-  .sm-world-head .band { font-size: 11px; color: var(--sm-muted); }
+  .sm-world-head .band { font-size: 11px; color: var(--sm-muted); margin-top: 2px; }
   .sm-progress { height: 6px; background: #100d1b; border-radius: 999px; overflow: hidden; }
   .sm-progress > div { height: 100%; background: linear-gradient(90deg, #ff5ca8, #00e5ff); }
 
@@ -688,7 +689,7 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 12px;
-    min-width: 920px;
+    min-width: 960px;
   }
   table.sm-table th, table.sm-table td {
     padding: 8px 9px;
@@ -708,7 +709,7 @@
   }
   table.sm-table tr:hover td { background: rgba(255, 255, 255, 0.03); }
   table.sm-table tr.sm-row-cleared td:first-child { box-shadow: inset 3px 0 0 var(--sm-good); }
-  table.sm-table tr.sm-row-boss td { background: rgba(255, 92, 168, 0.05); }
+  table.sm-table tr.sm-row-boss td { background: rgba(255, 92, 168, 0.055); }
 
   .sm-pill {
     display: inline-flex;
@@ -738,11 +739,10 @@
   .sm-tag.the    { background: rgba(217, 120, 255, 0.2); color: #ebc1ff; border-color: rgba(217, 120, 255, 0.5); }
   .sm-tag.m22    { background: rgba(255, 212, 71, 0.16); color: #ffe78a; border-color: rgba(255, 212, 71, 0.45); }
   .sm-tag.void   { background: #09020b; color: #ffccd8; border-color: #ff4f86; }
-  .sm-delta-pos { color: #ff8f7a; font-weight: 700; }
-  .sm-delta-neg { color: #7ae9ff; font-weight: 700; }
+  .sm-delta-pos  { color: #ff9c7a; font-weight: 700; }
+  .sm-delta-neg  { color: #7ae9ff; font-weight: 700; }
   .sm-delta-zero { color: var(--sm-muted); }
 
-  /* Runner / Live Simulator Modal */
   #sm-runner, #sm-ignition {
     position: fixed;
     inset: 0;
@@ -759,7 +759,7 @@
   #sm-runner.open, #sm-ignition.open { display: flex; }
 
   .sm-modal-box {
-    width: min(680px, 100%);
+    width: min(700px, 100%);
     max-height: 92vh;
     overflow: auto;
     background: var(--sm-panel);
@@ -829,7 +829,7 @@
   .sm-toast.show { display: block; }
 </style>
 
-<button id="sm-fab" type="button" title="Open Story Mode (Option B · A+ Edition)">
+<button id="sm-fab" type="button" title="Open Story Mode v2 (Hybrid Balanced · Option B A+)">
   📖 Story Mode <span id="sm-fab-badge" style="font-size:11px;opacity:.88;"></span>
 </button>
 
@@ -837,19 +837,19 @@
   <div class="sm-shell">
     <div class="sm-header">
       <div class="sm-title">
-        <h2>📖 Story Mode — Option B (A+ Edition)</h2>
-        <small>Strict EToH Ladder (0.55 → 10.35 Terr) · Story-Adjusted Difficulties Alongside All 4 Rulesets · Two-Act World 9 Finale</small>
+        <h2>📖 Story Mode v2 — Option B (A+ · Hybrid Balanced)</h2>
+        <small>Strict Monotonic Ladder (0.50 → 10.35 Terr) · Honest Handicap Trial Ratings · Dynamic .50-Split World Balancing · Two-Act Finale</small>
       </div>
       <div class="sm-header-actions">
         <button class="sm-btn" id="sm-arcade-btn" type="button">🔓 Arcade Bypass: OFF</button>
         <button class="sm-btn gold" id="sm-ignition-btn" type="button" style="display:none;">✨ Replay "The" Reveal</button>
-        <button class="sm-btn" id="sm-verify-btn" type="button">🧪 Verify</button>
+        <button class="sm-btn" id="sm-verify-btn" type="button">🧪 Verify Curve</button>
         <button class="sm-btn danger" id="sm-reset-btn" type="button">Reset Story</button>
         <button class="sm-btn primary" id="sm-close-btn" type="button">✕ Close</button>
       </div>
     </div>
 
-    <div class="sm-body" id="sm-body">
+    <div class="sm-body">
       <div id="sm-content"></div>
     </div>
   </div>
@@ -902,38 +902,41 @@
     { min: 17.00, max: 17.99, name: "TooHard+",     abbr: "TH+",  bg: "#09020b", ink: "#ffccd8" }
   ];
 
-  const STORY_WORLDS = [
-    { id: 0, code: "P",  name: "Opening Day",                    band: "Tutorial (Story Assist)",  bossTitle: "The Grand Opening!",             reward: "Standard · 2-Phase · Lv. 1" },
-    { id: 1, code: "W1", name: "Butterbean's Counter",           band: "0.55–1.99 Eff–Easy",       bossTitle: "Dazzle's Cake-tastrophe!",       reward: "Lv. 2 · Fairy Parfait Upgrade" },
-    { id: 2, code: "W2", name: "Puddlebrook Errands",            band: "2.00–2.99 Med",            bossTitle: "Monkey Cookie Escape!",          reward: "Lv. 3 · Cookie Ally" },
-    { id: 3, code: "W3", name: "Kitchen Disasters & Rivals",     band: "3.00–3.99 Hard",           bossTitle: "The Queen of Quiche!",           reward: "Lv. 4 · Holiday Rush" },
-    { id: 4, code: "W4", name: "Traps, Grounding & Stakes",      band: "4.00–4.99 Diff",           bossTitle: "The Sugar Plum Fairy!",          reward: "Lv. 5 · Iron Chef (0-snack)" },
-    { id: 5, code: "W5", name: "Master Chefs & Sabotage",        band: "5.00–5.99 Chal",           bossTitle: "The Towering Tower of Crepes!",  reward: "Lv. 6 · Chef Belle Legume" },
-    { id: 6, code: "W6", name: "The Bean Outage",                band: "6.00–6.99 Int",            bossTitle: "The Fairy Bean Adventure!",      reward: "No Magic & Wings · Lv. 7" },
-    { id: 7, code: "W7", name: "Rampaging Chaos",                band: "7.00–7.99 Rem",            bossTitle: "Oopsie Doodle!",                 reward: "Hardcore (0-KO) · Cutie Pie & Oopsie" },
-    { id: 8, code: "W8", name: "Bad Bean Storm",                 band: "8.00–9.99 Ins–Ext",        bossTitle: "Fairy Pop!",                     reward: "Solo Cricket (×1.50)" },
-    { id: 9, code: "W9", name: "The Night the Lights Went Out",  band: "Two-Act Finale → 10.35",   bossTitle: "The Legend of the Shadow Bean!", reward: "Solo · Std+'The' · Void HUD · Lv. 8 · EX" }
+  const TIER_WORLD_NAMES = [
+    "Butterbean's Counter",
+    "Butterbean's Counter",
+    "Puddlebrook Errands",
+    "Kitchen Disasters & Rivals",
+    "Traps, Grounding & Stakes",
+    "Master Chefs & Sabotage",
+    "The Bean Outage",
+    "Rampaging Chaos",
+    "Bad Bean Storm",
+    "Extreme Trials"
   ];
 
-  // Option B (A+) Curated Story Mode Adjustments — never alters ALL_EPS!
-  const RAW_OVERRIDES = [
-    { title: "The Grand Opening!",             world: 0, storyR: 0.50, tag: "assist", role: "opener",  note: "Training Wheels Premiere (gentle par & snacks)" },
-    { title: "Dazzle's Cake-tastrophe!",       world: 1, pinR: 1.95,   tag: "amp",    role: "boss",    note: "World 1 Boss ceiling" },
-    { title: "Monkey Cookie Escape!",          world: 2, pinR: 2.95,   tag: "amp",    role: "boss",    note: "World 2 Boss — first living-food chaos" },
-    { title: "Cricket's Forever Friend",       world: 3, floorR: 3.40, tag: "amp",    role: "midboss", note: "Emotional-pressure checkpoint" },
-    { title: "The Queen of Quiche!",           world: 3, pinR: 3.95,   tag: "amp",    role: "boss",    note: "World 3 Boss — Ms. Marmalady mayor duel" },
-    { title: "The Takeout Window!",            world: 4,               tag: "trial",  role: "midboss", forceNoWings: true, note: "Glued inside café — wings disabled preview" },
-    { title: "The Sugar Plum Fairy!",          world: 4, pinR: 4.95,   tag: "amp",    role: "boss",    note: "World 4 Boss — 22m holiday rescue (0-snack → Iron Chef)" },
-    { title: "Rebel Without a Whisk!",         world: 5,               tag: "trial",  role: "midboss", forceNoMagic: true, note: "Whisk stolen — wandless preview" },
-    { title: "The Towering Tower of Crepes!",  world: 5, pinR: 5.95,   tag: "amp",    role: "boss",    note: "World 5 Boss — Chef Belle Legume 22m duel" },
-    { title: "A Bean for Halloween!",          world: 6,               tag: "boss",   role: "midboss", note: "World 6 Act I — 22m spooky blackout" },
-    { title: "The Fairy Bean Adventure!",      world: 6, pinR: 6.95,   tag: "trial",  role: "boss",    forceNoMagic: true, unlocks: ["nomagic"], note: "No Magic Beans left — unlocks No Magic & Wings!" },
-    { title: "Oopsie Doodle!",                 world: 7, pinR: 7.95,   tag: "boss",   role: "boss",    note: "World 7 Boss — chaos imp (0-KO → Hardcore)" },
-    { title: "Sleepy Bean!",                   world: 8,               tag: "trial",  role: "trial",   forceTeam: "cricket", unlocks: ["solo_cricket"], note: "Team asleep — unlocks Solo Cricket (×1.50)!" },
-    { title: "Fairy Pop!",                     world: 8,                              role: "boss",    note: "World 8 Boss — 5-Bad-Bean talent-show rush" },
-    { title: "The Glowberry Fairy!",           world: 8, pinR: 9.75,   tag: "amp",    role: "prelude", note: "Mythic prelude (Storybook Page #25/26)" },
-    { title: "Hello, Marma Team!",             world: 9, act: "9-1",   tag: "trial",  role: "finale1", forceTeam: "solo", lockSnacks: true, silentUnlock: "solo", note: "Act I: Forced Solo · Kitchen closed (unlocks Solo ×1.25)" },
-    { title: "The Legend of the Shadow Bean!", world: 9, act: "9-2",   tag: "boss",   role: "finale2", voidPhase2: true, noMidBreak: true, unlocks: ["std_the", "void_hud", "lv8", "broadcast_rush", "world_ex"], note: "Act II: Unadjusted 10.35 Terr · Phase 2 Void HUD blackout!" }
+  // Zero hardcoded world buckets or fake pinR nerfs for main episodes!
+  // Only P-1, FIN-1, and FIN-2 occupy fixed story bookends; every other
+  // episode auto-sorts strictly by its honest handicapped Story rating!
+  const STORY_TRAITS = [
+    { title: "The Grand Opening!",             bookend: "opener",  storyR: 0.50, isMajorBoss: true, unlocks: ["standard", "two_phase", "lv1"], note: "Training Wheels Premiere (0.50 Eff — flows smoothly into W1!)" },
+    { title: "Dazzle's Cake-tastrophe!",       isMajorBoss: true,  note: "Key Boss — first major kitchen meltdown" },
+    { title: "Monkey Cookie Escape!",          isMajorBoss: true,  note: "Key Boss — living dessert magic hazard" },
+    { title: "Cricket's Forever Friend",       isMajorBoss: false, note: "Emotional-pressure milestone" },
+    { title: "The Queen of Quiche!",           isMajorBoss: true,  note: "Key Boss — Ms. Marmalady mayor duel" },
+    { title: "The Takeout Window!",            trial: true, forceNoWings: true,  wingsBonus: 0.35, note: "Trial: Wings glued inside café (+0.35 Story adjustment)" },
+    { title: "The Sugar Plum Fairy!",          isMajorBoss: true,  note: "Key 22m Boss — 0-snack clear unlocks Iron Chef!" },
+    { title: "Rebel Without a Whisk!",         trial: true, forceNoMagic: true,  nmCapStory: 9.85, note: "Trial: Magic whisk lost (uses real No-Magic rating, ≤9.85)" },
+    { title: "The Towering Tower of Crepes!",  isMajorBoss: true,  note: "Key 22m Boss — Chef Belle Legume showdown" },
+    { title: "A Bean for Halloween!",          isMajorBoss: true,  note: "Key 22m Boss — spooky blackout crisis" },
+    { title: "The Fairy Bean Adventure!",      trial: true, isMajorBoss: true, forceNoMagic: true, nmCapStory: 9.95, unlocks: ["nomagic"], note: "Key 22m Trial: Beans depleted (real No-Magic, ≤9.95) → unlocks No Magic & Wings!" },
+    { title: "Oopsie Doodle!",                 isMajorBoss: true,  note: "Key 22m Boss — chaos imp (0-KO unlocks Hardcore!)" },
+    { title: "Cutie Pie's Pizza Pies!",        isMajorBoss: true,  note: "Key 22m Boss — pizza truck rescue" },
+    { title: "Sleepy Bean!",                   trial: true, forceTeam: "cricket", soloBonus: 0.75, unlocks: ["solo_cricket"], note: "Trial: Forced Solo Cricket (+0.75 Story adjustment) → unlocks Solo Cricket (×1.50)!" },
+    { title: "Fairy Pop!",                     isMajorBoss: true,  note: "Key 22m Boss — 5-Bad-Bean talent-show gauntlet" },
+    { title: "The Glowberry Fairy!",           isMajorBoss: true,  note: "Mythic Storybook Boss — Page #25 prelude" },
+    { title: "Hello, Marma Team!",             bookend: "fin1",  trial: true, forceTeam: "solo", lockSnacks: true, soloBonus: 0.60, silentUnlock: "solo", note: "Act I: Forced Solo · Kitchen closed (clamped ≥ last main stage, ≤10.25) → unlocks Solo (×1.25)" },
+    { title: "The Legend of the Shadow Bean!", bookend: "fin2",  isMajorBoss: true, voidPhase2: true, noMidBreak: true, unlocks: ["std_the", "void_hud", "lv8", "broadcast_rush", "world_ex"], note: "Act II: Unadjusted 10.35 Terr ceiling · Phase 2 Void HUD blackout!" }
   ];
 
   const ALL_UNLOCK_META = [
@@ -954,32 +957,31 @@
     { key: "lv10",           label: "Lv. 10 Soul Melter Z" }
   ];
 
+  // Properly ascending World EX: std_the shock → std_the legends → nomagic trio (14.95) → nomagic_the EX-F!
   const EX_STAGES = [
-    { id: "EX-1", name: 'EX-1: The 0.95 "The" Culture Shock', ruleset: "std_the",     lockSnacks: false, voidOn: false, desc: 'Lowest Standard "The" episode blasted to 10.00 Terrifying!' },
-    { id: "EX-2", name: 'EX-2: The "The" Legend Gauntlet', ruleset: "std_the", lockSnacks: false, voidOn: false, titles: ["The Grand Opening!", "The Sugar Plum Fairy!", "The Towering Tower of Crepes!", "The Fairy Bean Adventure!", "The Legend of the Shadow Bean!", "The Glowberry Fairy!"], desc: 'All 5 "The" 22m specials + Glowberry Fairy under Std + "The".' },
-    { id: "EX-3", name: "EX-3: The Beanless Trio",         ruleset: "nomagic", lockSnacks: false, voidOn: false, titles: ["The Fairy Bean Adventure!", "Oopsie Doodle!", "The Legend of the Shadow Bean!"], desc: "No Magic & Wings rematches — climbs to 14.95 Nil!" },
-    { id: "EX-F", name: "EX-Finale: The Pit of Shadows EX",   ruleset: "nomagic_the", lockSnacks: true,  voidOn: true,  titles: ["The Sugar Plum Fairy!", "The Towering Tower of Crepes!", "The Fairy Bean Adventure!", "Oopsie Doodle!", "The Glowberry Fairy!", "The Legend of the Shadow Bean!"], desc: "Void HUD locked ON · Zero Snacks · Ends at 14.95 Nil!" }
+    { id: "EX-1", name: 'EX-1: The 0.95 "The" Culture Shock', ruleset: "std_the",     lockSnacks: false, voidOn: false, desc: 'Lowest Standard "The" episode blasted straight to 10.00 Terrifying!' },
+    { id: "EX-2", name: 'EX-2: The "The" Legend Gauntlet',    ruleset: "std_the",     lockSnacks: false, voidOn: false, titles: ["The Grand Opening!", "The Sugar Plum Fairy!", "The Towering Tower of Crepes!", "The Fairy Bean Adventure!", "The Glowberry Fairy!", "The Legend of the Shadow Bean!"], desc: 'All 5 "The" 22m specials + Glowberry Fairy under Std + "The" (auto-sorted ascending).' },
+    { id: "EX-3", name: "EX-3: The Beanless Trio",            ruleset: "nomagic",     lockSnacks: false, voidOn: false, titles: ["The Fairy Bean Adventure!", "Oopsie Doodle!", "The Legend of the Shadow Bean!"], desc: "No Magic & Wings rematches — climbs cleanly to 14.95 Nil!" },
+    { id: "EX-F", name: "EX-Finale: The Pit of Shadows EX",   ruleset: "nomagic_the", lockSnacks: true,  voidOn: true,  titles: ["The Sugar Plum Fairy!", "The Towering Tower of Crepes!", "The Fairy Bean Adventure!", "Oopsie Doodle!", "The Glowberry Fairy!", "The Legend of the Shadow Bean!"], desc: "Void HUD locked ON · Zero Snacks · Ends at Shadow Bean (14.95 Nil)!" }
   ];
 
   // ---------- Helpers ----------
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = s => String(s || "").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[!?.]+$/g, "").replace(/\s+/g, " ").trim();
+  const round2 = n => Math.round(n * 100) / 100;
   const round10 = n => Math.round(n / 10) * 10;
   const round5 = n => Math.round(n / 5) * 5;
-  const fmtR = r => Number.isFinite(r) ? r.toFixed(2) : "—";
+  const vCap = (x, lo, hi) => round2(Math.min(hi, Math.max(lo, x)));
   const fmtClock = ms => {
     const t = Math.max(0, Math.floor(ms));
-    const min = Math.floor(t / 60000);
-    const sec = Math.floor((t % 60000) / 1000);
-    const cs = Math.floor((t % 1000) / 10);
-    return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
+    return `${String(Math.floor(t / 60000)).padStart(2, "0")}:${String(Math.floor((t % 60000) / 1000)).padStart(2, "0")}.${String(Math.floor((t % 1000) / 10)).padStart(2, "0")}`;
   };
   const fmtSec = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-  const OVERRIDE_MAP = new Map(RAW_OVERRIDES.map(o => [norm(o.title), o]));
+  const TRAIT_MAP = new Map(STORY_TRAITS.map(o => [norm(o.title), o]));
 
   function getTierLocal(r) {
-    const rr = Math.round(Math.max(0, Number(r) || 0) * 100) / 100;
+    const rr = round2(Math.max(0, Number(r) || 0));
     for (const t of ETOH_TIERS) {
       if (rr <= t.max + 0.0001) return t;
     }
@@ -989,17 +991,11 @@
   function pillHTML(r, labelOverride) {
     if (!Number.isFinite(r)) return `<span class="sm-pill" style="background:#1c172b;color:#aaa;">—</span>`;
     const t = getTierLocal(r);
-    const txt = labelOverride ?? `${r.toFixed(2)} ${t.abbr}`;
-    return `<span class="sm-pill" style="background:${t.bg};color:${t.ink};">${esc(txt)}</span>`;
+    return `<span class="sm-pill" style="background:${t.bg};color:${t.ink};">${esc(labelOverride ?? `${r.toFixed(2)} ${t.abbr}`)}</span>`;
   }
 
-  function getParSec(r, is22m) {
-    return round5((35 + 6 * r) * (is22m ? 1.5 : 1));
-  }
-
-  function epBaseScore(r, is22m) {
-    return round10(1000 * Math.pow(2, r / 2) * (is22m ? 1.5 : 1));
-  }
+  const getParSec = (r, is22m) => round5((35 + 6 * r) * (is22m ? 1.5 : 1));
+  const epBaseScore = (r, is22m) => round10(1000 * Math.pow(2, r / 2) * (is22m ? 1.5 : 1));
 
   function defaultState() {
     return {
@@ -1009,8 +1005,8 @@
       exCleared: [],
       unlocks: ["standard"],
       arcadeUnlockAll: false,
-      w9BestPairSec: null,
-      w9LastRun: null
+      finBestPairSec: null,
+      finLastRun: null
     };
   }
 
@@ -1018,28 +1014,27 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
-      const parsed = JSON.parse(raw);
-      return { ...defaultState(), ...parsed };
+      const p = JSON.parse(raw);
+      return {
+        ...defaultState(),
+        ...p,
+        finBestPairSec: p.finBestPairSec ?? p.w9BestPairSec ?? null,
+        finLastRun: p.finLastRun ?? p.w9LastRun ?? null
+      };
     } catch {
       return defaultState();
     }
   }
-
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(smState)); } catch {}
-  }
+  const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(smState)); } catch {} };
 
   let smState = loadState();
-  let ui = { tab: "worlds", worldFilter: "all", tagFilter: "all", search: "", uncap: false };
-  let catalog = null; // { entries, buckets, thePages, exShock, warnings }
+  // balanceMax: 16 (Hybrid Balanced default) | 14 (Tight) | 18 (Loose) | 999 (Pure Tier)
+  let ui = { tab: "worlds", worldFilter: "all", tagFilter: "all", search: "", uncap: false, capNonThe: false, balanceMax: 16 };
+  let catalog = null;
   let live = null;
 
-  function hasUnlock(key) {
-    return smState.arcadeUnlockAll || smState.unlocks.includes(key);
-  }
-  function grantUnlock(key) {
-    if (key && !smState.unlocks.includes(key)) smState.unlocks.push(key);
-  }
+  const hasUnlock = k => smState.arcadeUnlockAll || smState.unlocks.includes(k);
+  const grantUnlock = k => { if (k && !smState.unlocks.includes(k)) smState.unlocks.push(k); };
 
   function toast(msg, ms = 3400) {
     const el = document.getElementById("sm-toast");
@@ -1049,26 +1044,23 @@
     toast._t = setTimeout(() => el.classList.remove("show"), ms);
   }
 
-  // ---------- Schema-Resilient Adapter for window.CafeData / CafeEngine ----------
+  // ---------- Schema-Resilient Engine Adapters ----------
   function detectIs22m(ep) {
     if (ep.is22m || ep.isSpecial || ep.special || ep.dur === 22 || ep.length === 22) return true;
     const tags = Array.isArray(ep.tags) ? ep.tags : typeof ep.tags === "string" ? [ep.tags] : [];
     return tags.some(t => /22|special/i.test(String(t)));
   }
-
-  function detectTitle(ep, idx) {
-    return String(ep.title || ep.name || ep.ep || `Episode ${idx + 1}`).trim();
-  }
+  const detectTitle = (ep, idx) => String(ep.title || ep.name || ep.ep || `Episode ${idx + 1}`).trim();
 
   function resolveBaseR(ep) {
     if (typeof window.CafeEngine?.getEpRating === "function") {
       try {
         const v = window.CafeEngine.getEpRating(ep, "standard", false, false);
-        if (Number.isFinite(v)) return v;
+        if (Number.isFinite(v)) return round2(v);
       } catch {}
     }
     for (const k of ["baseR", "std", "standard", "r", "rating"]) {
-      if (Number.isFinite(ep[k])) return ep[k];
+      if (Number.isFinite(ep[k])) return round2(ep[k]);
     }
     return 1.00;
   }
@@ -1077,22 +1069,20 @@
     if (typeof window.CafeEngine?.getEpRating === "function") {
       try {
         const v = window.CafeEngine.getEpRating(ep, "nomagic", uncapped, false);
-        if (Number.isFinite(v)) return v;
+        if (Number.isFinite(v)) return round2(v);
       } catch {}
     }
     for (const k of uncapped ? ["nmUncap", "nomagicUncap", "nm", "nomagic"] : ["nm", "nomagic"]) {
-      if (Number.isFinite(ep[k])) return uncapped ? vCap(ep[k], 17.35) : vCap(ep[k], 14.95);
+      if (Number.isFinite(ep[k])) return vCap(ep[k], 0.05, uncapped ? 17.35 : 14.95);
     }
-    // Proportional fallback only if engine/field unavailable
-    return vCap(baseR * (uncapped ? 1.67 : 1.44), uncapped ? 17.35 : 14.95);
+    return vCap(baseR * (uncapped ? 1.67 : 1.44), 0.05, uncapped ? 17.35 : 14.95);
   }
-  const vCap = (x, m) => Math.round(Math.min(m, Math.max(0.05, x)) * 100) / 100;
 
-  function resolveRulesetR(ep, ruleset, uncapped, baseR, nmR, maxTheBase) {
+  function resolveRulesetR(ep, ruleset, uncapped, capNonThe, baseR, nmR, maxTheBase, nmMin, nmMaxNonThe) {
     if (typeof window.CafeEngine?.getEpRating === "function") {
       try {
-        const v = window.CafeEngine.getEpRating(ep, ruleset, uncapped, false);
-        if (Number.isFinite(v)) return v;
+        const v = window.CafeEngine.getEpRating(ep, ruleset, uncapped, capNonThe);
+        if (Number.isFinite(v)) return round2(v);
       } catch {}
     }
     const isThe = /^the\s+/i.test(detectTitle(ep, 0));
@@ -1102,21 +1092,107 @@
     if (ruleset === "nomagic") return nmR;
     if (ruleset === "std_the") {
       if (!isThe) return baseR;
-      return Math.round((10.00 + ((baseR - 0.95) / denom) * (upper - 10.00)) * 100) / 100;
+      return round2(10.00 + ((baseR - 0.95) / denom) * (upper - 10.00));
     }
     if (ruleset === "nomagic_the") {
-      if (!isThe) return nmR;
+      if (!isThe) {
+        if (!capNonThe) return nmR;
+        const span = Math.max(0.1, nmMaxNonThe - nmMin);
+        return round2(0.55 + ((nmR - nmMin) / span) * (9.95 - 0.55));
+      }
       const ratio = (nmR - 0.95) / Math.max(0.1, (uncapped ? 17.35 : 14.95) - 0.95);
-      return Math.round((10.00 + Math.max(0, Math.min(1, ratio)) * (upper - 10.00)) * 100) / 100;
+      return round2(10.00 + Math.max(0, Math.min(1, ratio)) * (upper - 10.00));
     }
     return baseR;
+  }
+
+  // ---------- Hybrid World Length Balancing Algorithm ----------
+  function buildHybridBuckets(sortedMain, maxSize, minSize) {
+    if (!sortedMain.length) return [];
+
+    // Step 1: Natural integer EToH tier buckets
+    const tierMap = new Map();
+    sortedMain.forEach(e => {
+      const k = Math.min(9, Math.max(0, Math.floor(e.storyR)));
+      if (!tierMap.has(k)) tierMap.set(k, []);
+      tierMap.get(k).push(e);
+    });
+    let groups = [...tierMap.keys()].sort((a, b) => a - b).map(k => tierMap.get(k));
+
+    if (maxSize < 900) {
+      // Step 2: Merge thin buckets (< minSize) into the smaller adjacent neighbor
+      let merged = true;
+      while (merged && groups.length > 1) {
+        merged = false;
+        const smallIdx = groups.findIndex(g => g.length < minSize);
+        if (smallIdx !== -1) {
+          if (smallIdx === 0) {
+            groups[1] = groups[0].concat(groups[1]);
+            groups.splice(0, 1);
+          } else if (smallIdx === groups.length - 1) {
+            groups[smallIdx - 1] = groups[smallIdx - 1].concat(groups[smallIdx]);
+            groups.splice(smallIdx, 1);
+          } else if (groups[smallIdx - 1].length <= groups[smallIdx + 1].length) {
+            groups[smallIdx - 1] = groups[smallIdx - 1].concat(groups[smallIdx]);
+            groups.splice(smallIdx, 1);
+          } else {
+            groups[smallIdx + 1] = groups[smallIdx].concat(groups[smallIdx + 1]);
+            groups.splice(smallIdx, 1);
+          }
+          merged = true;
+        }
+      }
+
+      // Step 3: Split bloated buckets (> maxSize) cleanly at .50 midpoint (or tie-safe median)
+      const splitOut = [];
+      const trySplit = arr => {
+        if (arr.length <= maxSize || arr.length < minSize * 2) {
+          splitOut.push(arr);
+          return;
+        }
+        const loR = arr[0].storyR;
+        const hiR = arr[arr.length - 1].storyR;
+        if (hiR - loR < 0.02) { splitOut.push(arr); return; } // identical ratings guard
+
+        const midHalf = Math.floor((loR + hiR) / 2) + 0.50;
+        let cut = arr.findIndex(e => e.storyR >= midHalf);
+        if (cut < minSize || arr.length - cut < minSize) {
+          // Fallback: median cut, nudged to avoid splitting identical storyR
+          cut = Math.ceil(arr.length / 2);
+          while (cut < arr.length - minSize && Math.abs(arr[cut].storyR - arr[cut - 1].storyR) < 0.001) cut++;
+          if (arr.length - cut < minSize) {
+            cut = Math.ceil(arr.length / 2);
+            while (cut > minSize && Math.abs(arr[cut].storyR - arr[cut - 1].storyR) < 0.001) cut--;
+          }
+        }
+        if (cut < minSize || arr.length - cut < minSize) {
+          splitOut.push(arr);
+          return;
+        }
+        trySplit(arr.slice(0, cut));
+        trySplit(arr.slice(cut));
+      };
+      groups.forEach(trySplit);
+      groups = splitOut;
+    }
+
+    return groups;
+  }
+
+  function nameHybridWorld(list) {
+    const mid = list[Math.floor(list.length / 2)].storyR;
+    const t = Math.min(9, Math.max(0, Math.floor(mid)));
+    return TIER_WORLD_NAMES[t] || "Endgame Trials";
   }
 
   function buildCatalog() {
     const raw = window.CafeData?.ALL_EPS;
     const warnings = [];
-    if (!Array.isArray(raw) || raw.length === 0) {
-      return { entries: [], buckets: Array.from({ length: 10 }, () => []), thePages: [], exShock: null, warnings: ["window.CafeData.ALL_EPS not found. Paste this patch inside index.html after data.js loads."] };
+    if (!Array.isArray(raw) || !raw.length) {
+      return {
+        entries: [], worlds: [], buckets: [], thePages: [], exShock: null, finId: 0,
+        warnings: ["window.CafeData.ALL_EPS not found. Paste this patch inside index.html after data.js loads."]
+      };
     }
 
     const baseList = raw.map((ep, idx) => {
@@ -1124,52 +1200,137 @@
       const baseR = resolveBaseR(ep);
       return { ep, idx, title, baseR, isThe: /^the\s+/i.test(title), is22m: detectIs22m(ep) };
     });
+
     const maxTheBase = Math.max(10.35, ...baseList.filter(x => x.isThe).map(x => x.baseR));
+    const nmCapList = baseList.map(x => resolveNoMagicR(x.ep, false, x.baseR));
+    const nmMin = Math.min(...nmCapList);
+    const nmMaxNonThe = Math.max(...baseList.filter(x => !x.isThe).map((_, i) => {
+      const orig = baseList.findIndex(b => !b.isThe && b === baseList.filter(y => !y.isThe)[i]);
+      return nmCapList[orig] ?? 10;
+    }), 1);
+    const nmUncapList = baseList.map(x => resolveNoMagicR(x.ep, true, x.baseR));
+    const nmUncapMin = Math.min(...nmUncapList);
+    const nmUncapMaxNT = Math.max(...baseList.map((x, i) => x.isThe ? 0 : nmUncapList[i]), 1);
 
-    const entries = baseList.map(item => {
-      const ov = OVERRIDE_MAP.get(norm(item.title)) || null;
-      const world = ov ? ov.world : Math.min(8, Math.max(1, Math.floor(item.baseR)));
+    // Build honest entry ratings (strictly <= 10.35 in Main Story)
+    const entries = baseList.map((item, i) => {
+      const ov = TRAIT_MAP.get(norm(item.title)) || null;
+      const nmCap = nmCapList[i];
+      const nmUncap = nmUncapList[i];
+      const stdTheCap = resolveRulesetR(item.ep, "std_the", false, false, item.baseR, nmCap, maxTheBase, nmMin, nmMaxNonThe);
+      const stdTheUncap = resolveRulesetR(item.ep, "std_the", true, false, item.baseR, nmUncap, maxTheBase, nmUncapMin, nmUncapMaxNT);
+      const nmTheCap = resolveRulesetR(item.ep, "nomagic_the", false, false, item.baseR, nmCap, maxTheBase, nmMin, nmMaxNonThe);
+      const nmTheCapNT = resolveRulesetR(item.ep, "nomagic_the", false, true, item.baseR, nmCap, maxTheBase, nmMin, nmMaxNonThe);
+      const nmTheUncap = resolveRulesetR(item.ep, "nomagic_the", true, false, item.baseR, nmUncap, maxTheBase, nmUncapMin, nmUncapMaxNT);
+      const nmTheUncapNT = resolveRulesetR(item.ep, "nomagic_the", true, true, item.baseR, nmUncap, maxTheBase, nmUncapMin, nmUncapMaxNT);
+
       let storyR = item.baseR;
-      if (ov) {
-        if (ov.storyR != null) storyR = ov.storyR;
-        else if (ov.pinR != null) storyR = Math.min(10.35, ov.pinR);
-        else if (ov.floorR != null) storyR = Math.min(10.35, Math.max(item.baseR, ov.floorR));
+      if (ov?.bookend === "opener") {
+        storyR = ov.storyR; // 0.50 Eff — guaranteed <= 0.55 Pizza Party!
+      } else if (ov?.bookend === "fin2") {
+        storyR = item.baseR; // Unadjusted 10.35 Terr ceiling!
+      } else if (ov?.forceNoMagic) {
+        // Honest No-Magic trial rating, transparently capped below 10.35 Finale!
+        storyR = Math.min(ov.nmCapStory ?? 9.95, nmCap);
+      } else if (ov?.forceNoWings) {
+        storyR = Math.min(9.75, item.baseR + (ov.wingsBonus ?? 0.35));
+      } else if (ov?.forceTeam === "cricket") {
+        storyR = Math.min(9.85, item.baseR + (ov.soloBonus ?? 0.75));
+      } else if (ov?.bookend === "fin1") {
+        storyR = Math.min(10.25, item.baseR + (ov.soloBonus ?? 0.60)); // finalized >= lastMainMaxR below!
       }
-      storyR = Math.round(storyR * 100) / 100;
-
-      const nmCap = resolveNoMagicR(item.ep, false, item.baseR);
-      const nmUncap = resolveNoMagicR(item.ep, true, item.baseR);
-      const stdTheCap = resolveRulesetR(item.ep, "std_the", false, item.baseR, nmCap, maxTheBase);
-      const stdTheUncap = resolveRulesetR(item.ep, "std_the", true, item.baseR, nmUncap, maxTheBase);
-      const nmTheCap = resolveRulesetR(item.ep, "nomagic_the", false, item.baseR, nmCap, maxTheBase);
-      const nmTheUncap = resolveRulesetR(item.ep, "nomagic_the", true, item.baseR, nmUncap, maxTheBase);
+      storyR = round2(storyR);
 
       return {
         ...item,
         ov,
-        world,
         storyR,
-        delta: Math.round((storyR - item.baseR) * 100) / 100,
+        delta: round2(storyR - item.baseR),
         std: item.baseR,
-        stdTheCap,
-        stdTheUncap,
-        nmCap,
-        nmUncap,
-        nmTheCap,
-        nmTheUncap
+        stdTheCap, stdTheUncap,
+        nmCap, nmUncap,
+        nmTheCap, nmTheCapNT,
+        nmTheUncap, nmTheUncapNT,
+        world: 0,
+        actLabel: null
       };
     });
 
-    const buckets = Array.from({ length: 10 }, () => []);
-    entries.forEach(e => buckets[e.world].push(e));
+    const opener = entries.filter(e => e.ov?.bookend === "opener");
+    const fin1 = entries.filter(e => e.ov?.bookend === "fin1");
+    const fin2 = entries.filter(e => e.ov?.bookend === "fin2");
+    const mainPool = entries
+      .filter(e => !e.ov?.bookend)
+      .sort((a, b) => a.storyR - b.storyR || a.idx - b.idx);
 
-    buckets.forEach((list, w) => {
-      if (w === 9) {
-        list.sort((a, b) => String(a.ov?.act || "9-9").localeCompare(String(b.ov?.act || "9-9")));
-      } else {
-        const rank = e => e.ov?.role === "opener" ? -1 : e.ov?.role === "boss" ? 1 : e.ov?.role === "prelude" ? 2 : 0;
-        list.sort((a, b) => (w !== 0 ? rank(a) - rank(b) : 0) || a.storyR - b.storyR || a.idx - b.idx);
-      }
+    const minSize = ui.balanceMax >= 900 ? 1 : 6;
+    const mainGroups = buildHybridBuckets(mainPool, ui.balanceMax, minSize);
+
+    // Guarantee FIN-1 sits strictly between lastMainMaxR and 10.35 FIN-2 (zero inversions!)
+    const lastMainMaxR = mainPool.length ? mainPool[mainPool.length - 1].storyR : 9.95;
+    fin1.forEach(e => {
+      e.storyR = round2(Math.min(10.25, Math.max(e.storyR, lastMainMaxR)));
+      e.delta = round2(e.storyR - e.baseR);
+    });
+
+    // Assemble Worlds: P (0) -> W1..WN (1..N) -> FIN (N+1)
+    const worlds = [];
+    const buckets = [];
+
+    // Prologue
+    opener.forEach(e => { e.world = 0; e.actLabel = "P-1"; });
+    buckets.push(opener);
+    worlds.push({
+      id: 0, code: "P", name: "Opening Day", isPrologue: true, isFinale: false,
+      band: `${opener[0] ? opener[0].storyR.toFixed(2) : "0.50"} Eff · Story Assist`,
+      bossTitle: opener[0]?.title || "—",
+      bossEntry: opener[0] || null,
+      reward: "Standard · 2-Phase (×1.5) · Lv. 1"
+    });
+
+    // Disambiguate names when hybrid split shares a tier name
+    const baseNames = mainGroups.map(nameHybridWorld);
+    const nameTotals = {};
+    baseNames.forEach(n => { nameTotals[n] = (nameTotals[n] || 0) + 1; });
+    const nameSeen = {};
+
+    mainGroups.forEach((grp, idx) => {
+      const wId = idx + 1;
+      const baseN = baseNames[idx];
+      nameSeen[baseN] = (nameSeen[baseN] || 0) + 1;
+      const total = nameTotals[baseN];
+      const suffix = total === 2 ? (nameSeen[baseN] === 1 ? " (Low)" : " (High)") : total > 2 ? ` (Pt. ${nameSeen[baseN]})` : "";
+      const minR = grp[0].storyR;
+      const maxR = grp[grp.length - 1].storyR;
+      const tLo = getTierLocal(minR).abbr;
+      const tHi = getTierLocal(maxR).abbr;
+      const band = `${minR.toFixed(2)}–${maxR.toFixed(2)} ${tLo === tHi ? tLo : `${tLo}–${tHi}`}`;
+
+      // Boss is ALWAYS the hardest/last stage (preferring a major boss tied at maxR)
+      const bossEntry = grp[grp.length - 1];
+      grp.forEach(e => { e.world = wId; });
+      buckets.push(grp);
+
+      const lvUnlock = Math.min(7, wId + 1);
+      worlds.push({
+        id: wId, code: `W${wId}`, name: `${baseN}${suffix}`, isPrologue: false, isFinale: false,
+        band, bossTitle: bossEntry.title, bossEntry,
+        reward: `Ultimate Choice Lv. ${lvUnlock}`
+      });
+    });
+
+    // Finale (Two-Act)
+    const finId = buckets.length;
+    const finList = [...fin1, ...fin2];
+    fin1.forEach(e => { e.world = finId; e.actLabel = "FIN-1"; });
+    fin2.forEach(e => { e.world = finId; e.actLabel = "FIN-2"; });
+    buckets.push(finList);
+    worlds.push({
+      id: finId, code: "FIN", name: "The Night the Lights Went Out", isPrologue: false, isFinale: true,
+      band: `${fin1[0] ? fin1[0].storyR.toFixed(2) : "—"} → ${fin2[0] ? fin2[0].storyR.toFixed(2) : "10.35"} Terr`,
+      bossTitle: fin2[0]?.title || "The Legend of the Shadow Bean!",
+      bossEntry: fin2[0] || null,
+      reward: 'Solo · Std+"The" · Void HUD · Lv. 8 · World EX'
     });
 
     const thePages = entries.filter(e => e.isThe).sort((a, b) => a.baseR - b.baseR || a.idx - b.idx);
@@ -1177,36 +1338,46 @@
 
     if (entries.length !== 111) warnings.push(`Expected 111 episodes, found ${entries.length}.`);
     if (thePages.length !== 26) warnings.push(`Expected 26 "The" titles, found ${thePages.length}.`);
-    const missingOv = RAW_OVERRIDES.filter(o => !entries.some(e => norm(e.title) === norm(o.title)));
-    if (missingOv.length) warnings.push(`Unmatched Story Overrides (${missingOv.length}): ${missingOv.map(x => x.title).join(", ")}`);
+    const missingTraits = STORY_TRAITS.filter(t => !entries.some(e => norm(e.title) === norm(t.title)));
+    if (missingTraits.length) warnings.push(`Unmatched traits (${missingTraits.length}): ${missingTraits.map(x => x.title).join(", ")}`);
 
-    return { entries, buckets, thePages, exShock, warnings };
+    return { entries, worlds, buckets, thePages, exShock, finId, warnings };
   }
 
-  function worldUnlocked(wId) {
-    if (smState.arcadeUnlockAll || wId === 0) return true;
-    return smState.worldsCleared.includes(wId - 1);
+  const worldUnlocked = wId => smState.arcadeUnlockAll || wId === 0 || smState.worldsCleared.includes(wId - 1);
+  const entryByTitle = t => catalog.entries.find(e => norm(e.title) === norm(t)) || null;
+
+  function difficultyForRuleset(e, ruleset, uncap, capNT) {
+    if (ruleset === "story") return e.storyR;
+    if (ruleset === "standard") return e.std;
+    if (ruleset === "std_the") return uncap ? e.stdTheUncap : e.stdTheCap;
+    if (ruleset === "nomagic") return uncap ? e.nmUncap : e.nmCap;
+    if (ruleset === "nomagic_the") {
+      if (uncap) return capNT ? e.nmTheUncapNT : e.nmTheUncap;
+      return capNT ? e.nmTheCapNT : e.nmTheCap;
+    }
+    return e.storyR;
   }
 
-  function entryByTitle(t) {
-    const nt = norm(t);
-    return catalog.entries.find(e => norm(e.title) === nt) || null;
-  }
-
-  function difficultyForRuleset(entry, ruleset, uncap) {
-    if (ruleset === "story") return entry.storyR;
-    if (ruleset === "standard") return entry.std;
-    if (ruleset === "std_the") return uncap ? entry.stdTheUncap : entry.stdTheCap;
-    if (ruleset === "nomagic") return uncap ? entry.nmUncap : entry.nmCap;
-    if (ruleset === "nomagic_the") return uncap ? entry.nmTheUncap : entry.nmTheCap;
-    return entry.storyR;
+  function buildExRounds(st) {
+    const titles = st.titles || (catalog.exShock ? [catalog.exShock.title] : []);
+    return titles
+      .map(t => entryByTitle(t))
+      .filter(Boolean)
+      .map(e => ({ entry: e, rating: difficultyForRuleset(e, st.ruleset, false, false), is22m: e.is22m }))
+      .sort((a, b) => {
+        // Keep Shadow Bean strictly last on ties!
+        if (a.rating !== b.rating) return a.rating - b.rating;
+        if (a.entry.ov?.bookend === "fin2") return 1;
+        if (b.entry.ov?.bookend === "fin2") return -1;
+        return a.entry.idx - b.entry.idx;
+      });
   }
 
   // ---------- Rendering ----------
   function renderFabBadge() {
     const el = document.getElementById("sm-fab-badge");
-    if (!el || !catalog) return;
-    el.textContent = `${smState.clearedTitles.length}/${catalog.entries.length}`;
+    if (el && catalog) el.textContent = `${smState.clearedTitles.length}/${catalog.entries.length}`;
   }
 
   function render() {
@@ -1223,22 +1394,25 @@
       return;
     }
 
+    const mainLengths = catalog.buckets.slice(1, catalog.finId).map(b => b.length);
+    const minLen = mainLengths.length ? Math.min(...mainLengths) : 0;
+    const maxLen = mainLengths.length ? Math.max(...mainLengths) : 0;
     const totalCleared = smState.clearedTitles.length;
     const theCleared = catalog.thePages.filter(p => smState.clearedTitles.includes(p.title)).length;
     const adjCount = catalog.entries.filter(e => Math.abs(e.delta) > 0.001).length;
-    const w9Best = smState.w9BestPairSec != null ? fmtSec(smState.w9BestPairSec) : "—";
+    const finBest = smState.finBestPairSec != null ? fmtSec(smState.finBestPairSec) : "—";
 
     const warnHTML = catalog.warnings.length
-      ? `<div class="sm-world-card" style="border-color:#ff9a2e;"><strong>Schema Check Notes:</strong><div style="font-size:12px;color:#ffd09e;">${catalog.warnings.map(esc).join("<br>")}</div></div>`
+      ? `<div class="sm-world-card" style="border-color:#ff9a2e;"><strong>Schema Notes:</strong><div style="font-size:12px;color:#ffd09e;">${catalog.warnings.map(esc).join("<br>")}</div></div>`
       : "";
 
     const statsHTML = `
       <div class="sm-stats">
         <div class="sm-stat"><div class="lbl">Story Progress</div><div class="val">${totalCleared} / ${catalog.entries.length}</div></div>
-        <div class="sm-stat"><div class="lbl">Worlds Cleared</div><div class="val">${smState.worldsCleared.length} / 10</div></div>
+        <div class="sm-stat"><div class="lbl">Worlds (P + W + FIN)</div><div class="val">${smState.worldsCleared.length} / ${catalog.worlds.length}</div><div class="sub">Main range: ${minLen}–${maxLen} stages</div></div>
         <div class="sm-stat"><div class="lbl">"The" Pages</div><div class="val">${theCleared} / ${catalog.thePages.length}</div></div>
-        <div class="sm-stat"><div class="lbl">Adjusted Stages</div><div class="val">${adjCount}</div></div>
-        <div class="sm-stat"><div class="lbl">World 9 Pair PB</div><div class="val">${w9Best}</div></div>
+        <div class="sm-stat"><div class="lbl">Adjusted Stages</div><div class="val">${adjCount}</div><div class="sub">Trials + P-1 + FIN-1</div></div>
+        <div class="sm-stat"><div class="lbl">Finale Pair PB</div><div class="val">${finBest}</div></div>
       </div>`;
 
     const unlockHTML = `
@@ -1248,32 +1422,38 @@
 
     const subtabsHTML = `
       <div class="sm-subtabs">
-        <button class="sm-btn ${ui.tab === "worlds" ? "active" : ""}" data-sm-tab="worlds">🗺️ Worlds (P → W9 + EX)</button>
-        <button class="sm-btn ${ui.tab === "compare" ? "active" : ""}" data-sm-tab="compare">📊 Story vs. All Difficulties Table</button>
-        <button class="sm-btn ${ui.tab === "ex" ? "active" : ""}" data-sm-tab="ex">🌑 World EX & Ignition</button>
+        <div class="sm-subtab-group">
+          <button class="sm-btn ${ui.tab === "worlds" ? "active" : ""}" data-sm-tab="worlds">🗺️ Worlds (${catalog.worlds.length} + EX)</button>
+          <button class="sm-btn ${ui.tab === "compare" ? "active" : ""}" data-sm-tab="compare">📊 Story vs. All Difficulties</button>
+          <button class="sm-btn ${ui.tab === "ex" ? "active" : ""}" data-sm-tab="ex">🌑 World EX &amp; Ignition</button>
+        </div>
+        <div class="sm-subtab-group">
+          <label style="font-size:11px;color:var(--sm-muted);">Balancing:</label>
+          <select id="sm-balance-mode" style="background:#120f20;color:var(--sm-text);border:1px solid var(--sm-line);border-radius:8px;padding:6px 9px;font-size:12px;">
+            <option value="16"  ${ui.balanceMax === 16  ? "selected" : ""}>Hybrid Balanced (≤16)</option>
+            <option value="14"  ${ui.balanceMax === 14  ? "selected" : ""}>Hybrid Tight (≤14)</option>
+            <option value="18"  ${ui.balanceMax === 18  ? "selected" : ""}>Hybrid Loose (≤18)</option>
+            <option value="999" ${ui.balanceMax === 999 ? "selected" : ""}>Pure Tier Buckets</option>
+          </select>
+        </div>
       </div>`;
 
-    let bodyHTML = "";
-    if (ui.tab === "worlds") bodyHTML = renderWorldsTab();
-    else if (ui.tab === "compare") bodyHTML = renderCompareTab();
-    else bodyHTML = renderExTab();
-
+    const bodyHTML = ui.tab === "worlds" ? renderWorldsTab() : ui.tab === "compare" ? renderCompareTab() : renderExTab();
     root.innerHTML = `${warnHTML}${statsHTML}${unlockHTML}${subtabsHTML}${bodyHTML}`;
   }
 
   function renderWorldsTab() {
-    const cards = STORY_WORLDS.map(w => {
+    const cards = catalog.worlds.map(w => {
       const list = catalog.buckets[w.id] || [];
       const cleared = list.filter(e => smState.clearedTitles.includes(e.title)).length;
       const pct = list.length ? Math.round((cleared / list.length) * 100) : 0;
       const unlocked = worldUnlocked(w.id);
-      const isW9 = w.id === 9;
       return `
-        <div class="sm-world-card ${unlocked ? "" : "locked"} ${isW9 ? "finale" : ""}">
+        <div class="sm-world-card ${unlocked ? "" : "locked"} ${w.isFinale ? "finale" : ""}">
           <div class="sm-world-head">
             <div>
               <h3>${esc(w.code)} · ${esc(w.name)}</h3>
-              <div class="band">${esc(w.band)} · ${list.length} stage${list.length === 1 ? "" : "s"}</div>
+              <div class="band">${esc(w.band)} · <b>${list.length} stage${list.length === 1 ? "" : "s"}</b></div>
             </div>
             <span class="sm-pill" style="background:${smState.worldsCleared.includes(w.id) ? "#1f3d16" : "#1a152b"};color:${smState.worldsCleared.includes(w.id) ? "#8fff63" : "#cfc7ec"};">
               ${smState.worldsCleared.includes(w.id) ? "✓ Cleared" : `${cleared}/${list.length}`}
@@ -1284,9 +1464,9 @@
           <div style="font-size:11px;color:#ffe78a;"><b>Unlock:</b> ${esc(w.reward)}</div>
           <div style="display:flex;gap:8px;margin-top:auto;">
             <button class="sm-btn" data-sm-jump-world="${w.id}">View Stages</button>
-            ${isW9
-              ? `<button class="sm-btn primary" ${unlocked ? "" : "disabled"} data-sm-start-w9="1">▶ Play Two-Act Finale</button>`
-              : `<button class="sm-btn primary" ${unlocked && list.length ? "" : "disabled"} data-sm-start-world-boss="${w.id}">▶ Play Boss</button>`
+            ${w.isFinale
+              ? `<button class="sm-btn primary" ${unlocked ? "" : "disabled"} data-sm-start-fin="1">▶ Play Two-Act Finale</button>`
+              : `<button class="sm-btn primary" ${unlocked && w.bossEntry ? "" : "disabled"} data-sm-play-title="${esc(w.bossEntry?.title || "")}">▶ Play Boss</button>`
             }
           </div>
         </div>`;
@@ -1299,12 +1479,12 @@
         <div class="sm-world-head">
           <div>
             <h3>EX · The Shadowed Kitchens</h3>
-            <div class="band">Post-Game · 10.00 → 14.95 Nil</div>
+            <div class="band">Ascending Post-Game · 10.00 → 14.95 Nil</div>
           </div>
           <span class="sm-pill" style="background:#2f0f3d;color:#f3c4ff;">${exDone}/4</span>
         </div>
         <div class="sm-progress"><div style="width:${Math.round((exDone / 4) * 100)}%"></div></div>
-        <div style="font-size:12px;color:var(--sm-muted);"><b>Boss:</b> The Pit of Shadows EX (14.95 Nil · Void HUD)</div>
+        <div style="font-size:12px;color:var(--sm-muted);"><b>Order:</b> EX-1 → EX-2 (std_the) → EX-3 (nomagic) → EX-F</div>
         <div style="font-size:11px;color:#f3c4ff;"><b>Unlock:</b> NM + "The" · Uncap 17.99 · Lv. 10 Z</div>
         <button class="sm-btn primary" data-sm-tab="ex">Open World EX →</button>
       </div>`;
@@ -1320,27 +1500,29 @@
       list.forEach(e => {
         if (q && !norm(e.title).includes(q)) return;
         if (ui.tagFilter === "adjusted" && Math.abs(e.delta) < 0.001) return;
-        if (ui.tagFilter === "boss" && !e.ov?.role?.match(/boss|opener|prelude|finale/)) return;
+        if (ui.tagFilter === "boss" && catalog.worlds[wId]?.bossEntry !== e && !e.ov?.isMajorBoss) return;
+        if (ui.tagFilter === "trial" && !e.ov?.trial) return;
         if (ui.tagFilter === "the" && !e.isThe) return;
         if (ui.tagFilter === "m22" && !e.is22m) return;
-        if (ui.tagFilter === "trial" && !e.ov?.forceNoMagic && !e.ov?.forceNoWings && !e.ov?.forceTeam) return;
         filtered.push(e);
       });
     });
 
     const rows = filtered.map(e => {
-      const wCode = e.ov?.act ? e.ov.act : STORY_WORLDS[e.world].code;
+      const wObj = catalog.worlds[e.world];
+      const wCode = e.actLabel || wObj.code;
       const cleared = smState.clearedTitles.includes(e.title);
-      const isBoss = Boolean(e.ov?.role?.match(/boss|finale|opener/));
+      const isWorldBoss = wObj.bossEntry === e;
       const unlocked = worldUnlocked(e.world);
 
+      // Strictly delta-driven Assist / Amp badges (never mislabeled!)
       const badges = [
         e.is22m ? `<span class="sm-tag m22">22m</span>` : "",
         e.isThe ? `<span class="sm-tag the">📖 "The"</span>` : "",
         e.delta < -0.001 ? `<span class="sm-tag assist">↓ Assist</span>` : "",
         e.delta >  0.001 ? `<span class="sm-tag amp">↑ Amp</span>` : "",
-        e.ov?.tag === "trial" ? `<span class="sm-tag trial">🔒 Trial</span>` : "",
-        isBoss ? `<span class="sm-tag boss">★ Boss</span>` : "",
+        e.ov?.trial ? `<span class="sm-tag trial">🔒 Trial</span>` : "",
+        isWorldBoss ? `<span class="sm-tag boss">★ World Boss</span>` : e.ov?.isMajorBoss ? `<span class="sm-tag boss">Key Boss</span>` : "",
         e.ov?.voidPhase2 ? `<span class="sm-tag void">Void P2</span>` : ""
       ].join("");
 
@@ -1349,10 +1531,10 @@
 
       const stdTheVal = ui.uncap ? e.stdTheUncap : e.stdTheCap;
       const nmVal = ui.uncap ? e.nmUncap : e.nmCap;
-      const nmTheVal = ui.uncap ? e.nmTheUncap : e.nmTheCap;
+      const nmTheVal = difficultyForRuleset(e, "nomagic_the", ui.uncap, ui.capNonThe);
 
       return `
-        <tr class="${cleared ? "sm-row-cleared" : ""} ${isBoss ? "sm-row-boss" : ""}">
+        <tr class="${cleared ? "sm-row-cleared" : ""} ${isWorldBoss ? "sm-row-boss" : ""}">
           <td><b>${esc(wCode)}</b></td>
           <td>
             <div style="font-weight:700;">${cleared ? "✓ " : ""}${esc(e.title)}${badges}</div>
@@ -1371,19 +1553,20 @@
     return `
       <div class="sm-controls">
         <select id="sm-filter-world">
-          <option value="all" ${ui.worldFilter === "all" ? "selected" : ""}>All Worlds (P → W9)</option>
-          ${STORY_WORLDS.map(w => `<option value="${w.id}" ${ui.worldFilter === String(w.id) ? "selected" : ""}>${esc(w.code)} · ${esc(w.name)}</option>`).join("")}
+          <option value="all" ${ui.worldFilter === "all" ? "selected" : ""}>All Worlds (P → FIN)</option>
+          ${catalog.worlds.map(w => `<option value="${w.id}" ${ui.worldFilter === String(w.id) ? "selected" : ""}>${esc(w.code)} · ${esc(w.name)} (${catalog.buckets[w.id].length})</option>`).join("")}
         </select>
         <select id="sm-filter-tag">
           <option value="all" ${ui.tagFilter === "all" ? "selected" : ""}>All Stages</option>
           <option value="adjusted" ${ui.tagFilter === "adjusted" ? "selected" : ""}>Adjusted StoryR Only</option>
-          <option value="boss" ${ui.tagFilter === "boss" ? "selected" : ""}>Bosses & Openers</option>
-          <option value="trial" ${ui.tagFilter === "trial" ? "selected" : ""}>Scripted Trials</option>
+          <option value="boss" ${ui.tagFilter === "boss" ? "selected" : ""}>World &amp; Key Bosses</option>
+          <option value="trial" ${ui.tagFilter === "trial" ? "selected" : ""}>Handicap Trials</option>
           <option value="the" ${ui.tagFilter === "the" ? "selected" : ""}>"The" Pages (26)</option>
           <option value="m22" ${ui.tagFilter === "m22" ? "selected" : ""}>22m Specials (9)</option>
         </select>
         <input id="sm-search" type="search" placeholder="Search episodes..." value="${esc(ui.search)}">
         <label class="sm-toggle"><input id="sm-uncap-toggle" type="checkbox" ${ui.uncap ? "checked" : ""}> Uncap 17.99</label>
+        <label class="sm-toggle"><input id="sm-capnt-toggle" type="checkbox" ${ui.capNonThe ? "checked" : ""}> Cap Non-"The" &lt;10</label>
         <span style="font-size:12px;color:var(--sm-muted);">${filtered.length} shown</span>
       </div>
       <div class="sm-table-wrap">
@@ -1405,7 +1588,7 @@
         </table>
       </div>
       <div style="font-size:11px;color:var(--sm-muted);">
-        Note: <b>Story (Adj.)</b> never alters <code>ALL_EPS</code> or <i>The Ultimate Choice</i>. Hard ceiling strictly capped at <b>10.35 Terr</b> (<i>The Legend of the Shadow Bean!</i> stays unadjusted).
+        Note: <b>Story (Adj.)</b> never mutates <code>ALL_EPS</code> or <i>The Ultimate Choice</i>. Hard ceiling strictly capped at <b>10.35 Terr</b> (<i>The Legend of the Shadow Bean!</i> stays unadjusted).
       </div>`;
   }
 
@@ -1417,13 +1600,10 @@
     const cards = EX_STAGES.map(st => {
       const done = smState.exCleared.includes(st.id);
       const canPlay = exUnlocked && (st.id !== "EX-F" || nmTheUnlocked || smState.arcadeUnlockAll);
-      let previewTitles = st.titles || (catalog.exShock ? [catalog.exShock.title] : []);
-      const preview = previewTitles.map(t => {
-        const e = entryByTitle(t);
-        if (!e) return "";
-        const r = difficultyForRuleset(e, st.ruleset, false);
-        return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px dashed #2d2244;"><span>${esc(e.title)}</span>${pillHTML(r)}</div>`;
-      }).join("");
+      const rounds = buildExRounds(st);
+      const preview = rounds.map(r =>
+        `<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px dashed #2d2244;"><span>${esc(r.entry.title)}</span>${pillHTML(r.rating)}</div>`
+      ).join("");
 
       return `
         <div class="sm-world-card ex ${canPlay ? "" : "locked"}">
@@ -1432,7 +1612,7 @@
               <h3>${esc(st.name)}</h3>
               <div class="band">Ruleset: <b>${esc(st.ruleset)}</b> ${st.voidOn ? "· Void HUD ON" : ""} ${st.lockSnacks ? "· Iron Chef (0 Snacks)" : ""}</div>
             </div>
-            <span class="sm-pill" style="background:${done ? "#1f3d16" : "#2b1038"};color:${done ? "#8fff63" : "#f0c8ff"};">${done ? "✓ Clear" : "Locked/Open"}</span>
+            <span class="sm-pill" style="background:${done ? "#1f3d16" : "#2b1038"};color:${done ? "#8fff63" : "#f0c8ff"};">${done ? "✓ Clear" : canPlay ? "Open" : "Locked"}</span>
           </div>
           <div style="font-size:12px;color:var(--sm-muted);">${esc(st.desc)}</div>
           <div>${preview}</div>
@@ -1445,11 +1625,11 @@
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;">
           <div>
             <h3 style="margin:0;">World EX Mastery: ${masteryCount} / 3 → Unlocks NM + "The"</h3>
-            <div style="font-size:12px;color:var(--sm-muted);">Clearing EX-Finale unlocks <b>Uncap 15.00–17.99</b> (<code>Nil+ / TH / TH+</code>) and <b>Lv. 10 · Soul Melter Z (The Endgame Quartet)</b>.</div>
+            <div style="font-size:12px;color:var(--sm-muted);">Ascending ladder: <b>EX-1</b> (10.00 Terr) → <b>EX-2</b> (<code>std_the</code>) → <b>EX-3</b> (<code>nomagic</code> 14.95 Nil) → <b>EX-F</b> (<code>nomagic_the</code> Void + 0 Snacks).</div>
           </div>
           <div style="display:flex;gap:8px;">
             ${hasUnlock("std_the") ? `<button class="sm-btn gold" data-sm-open-ignition="1">✨ Ignition Reveal</button>` : ""}
-            ${smState.w9LastRun ? `<button class="sm-btn" data-sm-export-png="1">🖼️ Export W9 Trophy PNG</button>` : ""}
+            ${smState.finLastRun ? `<button class="sm-btn" data-sm-export-png="1">🖼️ Export Finale Trophy PNG</button>` : ""}
           </div>
         </div>
       </div>
@@ -1460,13 +1640,13 @@
   function startSingleStage(title) {
     const e = entryByTitle(title);
     if (!e) return;
-    if (e.ov?.act === "9-1") return startWorld9Pair();
+    if (e.ov?.bookend === "fin1") return startFinalePair();
     openRunner({
       mode: "stage",
-      label: `${STORY_WORLDS[e.world].code} · ${e.title}`,
+      label: `${catalog.worlds[e.world].code} · ${e.title}`,
       worldId: e.world,
       exId: null,
-      ruleset: "story",
+      ruleset: e.ov?.forceNoMagic ? "nomagic" : "story",
       team: e.ov?.forceTeam === "cricket" ? "cricket" : e.ov?.forceTeam === "solo" ? "solo" : "team",
       lockSnacks: Boolean(e.ov?.lockSnacks),
       voidPermanent: false,
@@ -1482,22 +1662,22 @@
     });
   }
 
-  function startWorld9Pair() {
+  function startFinalePair() {
     const e1 = entryByTitle("Hello, Marma Team!");
     const e2 = entryByTitle("The Legend of the Shadow Bean!");
-    if (!e1 || !e2) return toast("World 9 episodes missing from ALL_EPS.");
+    if (!e1 || !e2) return toast("Finale episodes missing from ALL_EPS.");
     openRunner({
-      mode: "w9pair",
-      label: "W9 Two-Act Finale: The Night the Lights Went Out",
-      worldId: 9,
+      mode: "finpair",
+      label: "Two-Act Finale: The Night the Lights Went Out",
+      worldId: catalog.finId,
       exId: null,
       ruleset: "story",
-      team: "solo", // Act I starts Solo; switches to team for Act II after reunion!
-      lockSnacks: true, // Act I locked; unlocks at transition Rest Area!
+      team: "solo",
+      lockSnacks: true,
       voidPermanent: false,
       rounds: [
-        { entry: e1, rating: e1.storyR, is22m: e1.is22m, actLabel: "ACT I · 9-1", forceTeam: "solo", lockSnacks: true, unlockReunionAfter: true },
-        { entry: e2, rating: e2.storyR, is22m: e2.is22m, actLabel: "ACT II · 9-2", forceTeam: "team", voidPhase2: true, noMidBreak: true }
+        { entry: e1, rating: e1.storyR, is22m: e1.is22m, actLabel: "ACT I · FIN-1", forceTeam: "solo", lockSnacks: true },
+        { entry: e2, rating: e2.storyR, is22m: e2.is22m, actLabel: "ACT II · FIN-2", forceTeam: "team", voidPhase2: true, noMidBreak: true }
       ]
     });
   }
@@ -1505,19 +1685,12 @@
   function startExStage(exId) {
     const st = EX_STAGES.find(s => s.id === exId);
     if (!st) return;
-    const titles = st.titles || (catalog.exShock ? [catalog.exShock.title] : []);
-    const rounds = titles.map(t => entryByTitle(t)).filter(Boolean).map(e => ({
-      entry: e,
-      rating: difficultyForRuleset(e, st.ruleset, false),
-      is22m: e.is22m,
-      voidPhase2: false,
-      noMidBreak: false
-    }));
+    const rounds = buildExRounds(st);
     if (!rounds.length) return toast("Could not resolve EX stage episodes.");
     openRunner({
       mode: "ex",
       label: st.name,
-      worldId: 10,
+      worldId: catalog.finId + 1,
       exId: st.id,
       ruleset: st.ruleset,
       team: "team",
@@ -1532,8 +1705,8 @@
     live = {
       ...cfg,
       rIdx: 0,
-      phaseStep: 1, // 1 or 2 for 22m voidPhase2
-      phase: "ready", // ready | fight | rest | done
+      phaseStep: 1,
+      phase: "ready",
       roundStartMs: 0,
       paused: false,
       pauseStartMs: 0,
@@ -1546,23 +1719,16 @@
       speedBonusTotal: 0,
       flawBonusTotal: 0,
       splits: [],
-      w9SoloTimeSec: null,
-      w9VoidCleared: false
+      finSoloTimeSec: null,
+      finVoidCleared: false
     };
     document.getElementById("sm-runner").classList.add("open");
     renderRunner();
   }
 
-  function currentRound() { return live.rounds[live.rIdx]; }
-  function currentElapsedMs() {
-    if (!live || live.phase !== "fight") return 0;
-    const now = live.paused ? live.pauseStartMs : Date.now();
-    return Math.max(0, now - live.roundStartMs - live.pausedTotalMs);
-  }
-
-  function stopTick() {
-    if (live?.tick) { clearInterval(live.tick); live.tick = null; }
-  }
+  const currentRound = () => live.rounds[live.rIdx];
+  const currentElapsedMs = () => (!live || live.phase !== "fight") ? 0 : Math.max(0, (live.paused ? live.pauseStartMs : Date.now()) - live.roundStartMs - live.pausedTotalMs);
+  function stopTick() { if (live?.tick) { clearInterval(live.tick); live.tick = null; } }
 
   function startFight() {
     const r = currentRound();
@@ -1595,19 +1761,17 @@
         pEl.style.background = "linear-gradient(90deg,#1b0520,#ff2e97,#1b0520)";
         tEl.textContent = "VOID HUD — PAR & PACE MASKED (???)";
       } else {
-        const ratio = Math.min(1, sec / Math.max(1, par));
-        pEl.style.width = `${(ratio * 100).toFixed(1)}%`;
-        if (sec <= par * 0.5)      { pEl.style.background = "#ffd447"; tEl.textContent = "GOLD PACE (+50%)"; }
-        else if (sec <= par * 0.75){ pEl.style.background = "#cfd8e3"; tEl.textContent = "SILVER PACE (+25%)"; }
-        else if (sec < par)        { pEl.style.background = "#ff9a2e"; tEl.textContent = "BRONZE PACE (+10%)"; }
-        else                       { pEl.style.background = "#ff4f2e"; tEl.textContent = "OVER PAR (+0%)"; }
+        pEl.style.width = `${(Math.min(1, sec / Math.max(1, par)) * 100).toFixed(1)}%`;
+        if (sec <= par * 0.5)       { pEl.style.background = "#ffd447"; tEl.textContent = "GOLD PACE (+50%)"; }
+        else if (sec <= par * 0.75) { pEl.style.background = "#cfd8e3"; tEl.textContent = "SILVER PACE (+25%)"; }
+        else if (sec < par)         { pEl.style.background = "#ff9a2e"; tEl.textContent = "BRONZE PACE (+10%)"; }
+        else                        { pEl.style.background = "#ff4f2e"; tEl.textContent = "OVER PAR (+0%)"; }
       }
     }
   }
 
   function splitRound() {
     const r = currentRound();
-    // Phase 1 -> Phase 2 blackout inside 9-2 (no mid-fight rest break!)
     if (r.voidPhase2 && live.phaseStep === 1 && r.noMidBreak) {
       live.phaseStep = 2;
       toast("🌑 Eternal Night! Phase 2 — Void HUD Engaged!");
@@ -1627,14 +1791,13 @@
     live.baseTotal += base;
     live.speedBonusTotal += speedBonus;
     live.flawBonusTotal += flawBonus;
-    live.splits.push({ title: r.entry.title, sec, par, base, speedBonus, flawBonus, voidCleared: live.voidPermanent || (r.voidPhase2 && live.phaseStep === 2) });
+    live.splits.push({ title: r.entry.title, sec, par, base, speedBonus, flawBonus });
 
-    if (r.voidPhase2 && live.phaseStep === 2) live.w9VoidCleared = true;
-    if (live.mode === "w9pair" && live.rIdx === 0) {
-      live.w9SoloTimeSec = sec;
+    if (r.voidPhase2 && live.phaseStep === 2) live.finVoidCleared = true;
+    if (live.mode === "finpair" && live.rIdx === 0) {
+      live.finSoloTimeSec = sec;
       grantUnlock("solo");
       toast("🔓 Solo (×1.25) Unlocked! Bean Team Restored!");
-      // Open Team Reunited Rest Area with fresh pantry!
       live.lockSnacks = false;
       live.snacks = { parfait: 1, smoothie: 1, berry: 1 };
     }
@@ -1658,37 +1821,28 @@
     const totalSec = live.splits.reduce((a, s) => a + s.sec, 0);
 
     let triggerIgnition = false;
-
-    if (live.mode === "stage" || live.mode === "w9pair") {
+    if (live.mode === "stage" || live.mode === "finpair") {
       live.rounds.forEach(r => {
         const e = r.entry;
         if (!smState.clearedTitles.includes(e.title)) smState.clearedTitles.push(e.title);
         if (e.isThe && !smState.thePages.includes(e.title)) smState.thePages.push(e.title);
         if (e.ov?.unlocks) e.ov.unlocks.forEach(grantUnlock);
-        if (e.title === "The Grand Opening!") grantUnlock("two_phase");
         if (e.title === "The Sugar Plum Fairy!" && !usedAny) grantUnlock("iron_chef");
         if (e.title === "Oopsie Doodle!" && live.kos === 0) grantUnlock("hardcore");
-        if (e.title === "The Legend of the Shadow Bean!") {
-          if (!smState.worldsCleared.includes(9)) smState.worldsCleared.push(9);
+
+        const wObj = catalog.worlds[e.world];
+        if (wObj && wObj.bossEntry === e && !smState.worldsCleared.includes(wObj.id)) {
+          smState.worldsCleared.push(wObj.id);
+        }
+        if (e.ov?.bookend === "fin2") {
+          if (!smState.worldsCleared.includes(catalog.finId)) smState.worldsCleared.push(catalog.finId);
           triggerIgnition = true;
         }
-        // World Boss clears the world
-        if (e.ov?.role === "boss" && e.world < 9 && !smState.worldsCleared.includes(e.world)) {
-          smState.worldsCleared.push(e.world);
-        }
-        if (e.world === 0 && !smState.worldsCleared.includes(0)) smState.worldsCleared.push(0);
       });
 
-      if (live.mode === "w9pair") {
-        if (smState.w9BestPairSec == null || totalSec < smState.w9BestPairSec) smState.w9BestPairSec = totalSec;
-        smState.w9LastRun = {
-          finalScore,
-          totalSec,
-          soloSec: live.w9SoloTimeSec,
-          noSnack: !usedAny,
-          kos: live.kos,
-          voidCleared: live.w9VoidCleared
-        };
+      if (live.mode === "finpair") {
+        if (smState.finBestPairSec == null || totalSec < smState.finBestPairSec) smState.finBestPairSec = totalSec;
+        smState.finLastRun = { finalScore, totalSec, soloSec: live.finSoloTimeSec, noSnack: !usedAny, kos: live.kos, voidCleared: live.finVoidCleared };
       }
     } else if (live.mode === "ex" && live.exId) {
       if (!smState.exCleared.includes(live.exId)) smState.exCleared.push(live.exId);
@@ -1778,7 +1932,7 @@
       const next = live.rounds[live.rIdx + 1];
       const usedAny = (live.snacksUsed.parfait + live.snacksUsed.smoothie + live.snacksUsed.berry) > 0;
       const stake = round10(live.baseTotal * 0.10);
-      const isReunion = live.mode === "w9pair" && live.rIdx === 0;
+      const isReunion = live.mode === "finpair" && live.rIdx === 0;
       box.innerHTML = `
         <h3 style="margin:0;font-size:20px;">${isReunion ? "🎉 Bean Team Restored — Final Counter Open!" : "☕ Rest Area"}</h3>
         <div class="sm-info-grid">
@@ -1817,7 +1971,7 @@
           <div class="sm-info-box"><small>Unused Food</small><b>+${res.unusedFood.toLocaleString()}</b></div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          ${live.mode === "w9pair" ? `<button class="sm-btn gold" data-sm-export-png="1">🖼️ Export W9 Trophy PNG</button>` : ""}
+          ${live.mode === "finpair" ? `<button class="sm-btn gold" data-sm-export-png="1">🖼️ Export Finale Trophy PNG</button>` : ""}
           <button class="sm-btn primary" style="flex:1;" data-sm-run-close="1">Done</button>
         </div>`;
     }
@@ -1845,10 +1999,10 @@
     });
   }
 
-  // ---------- 1000×580 World 9 Trophy PNG Exporter ----------
-  function exportW9TrophyPng() {
-    const run = smState.w9LastRun;
-    if (!run) return toast("Clear World 9 Two-Act Finale first!");
+  // ---------- 1000×580 Finale Trophy PNG Exporter ----------
+  function exportFinaleTrophyPng() {
+    const run = smState.finLastRun;
+    if (!run) return toast("Clear the Two-Act Finale first!");
     const c = document.createElement("canvas");
     c.width = 1000; c.height = 580;
     const ctx = c.getContext("2d");
@@ -1871,40 +2025,37 @@
     drawRound(30, 30, 940, 520, 24, "rgba(255,255,255,0.03)", "#00e5ff");
     ctx.fillStyle = "#ffe78a";
     ctx.font = "800 18px system-ui, sans-serif";
-    ctx.fillText("BUTTERBEAN'S CAFÉ · STORY MODE FINALE (OPTION B · A+)", 60, 82);
+    ctx.fillText("BUTTERBEAN'S CAFÉ · STORY MODE FINALE v2 (HYBRID · OPTION B A+)", 60, 82);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "800 40px system-ui, sans-serif";
     ctx.fillText("The Night the Lights Went Out", 60, 134);
 
-    // Rank Orb
     ctx.beginPath();
     ctx.arc(855, 130, 56, 0, Math.PI * 2);
     ctx.fillStyle = run.noSnack && run.kos === 0 ? "#ffd447" : "#00e5ff";
     ctx.fill();
     ctx.fillStyle = "#120c24";
-    ctx.font = "900 34px system-ui, sans-serif";
+    ctx.font = "900 32px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(run.noSnack && run.kos === 0 ? "S+" : "CLEAR", 855, 142);
+    ctx.fillText(run.noSnack && run.kos === 0 ? "S+" : "CLEAR", 855, 141);
     ctx.textAlign = "left";
 
-    // Giant Score
     ctx.fillStyle = "#a9a1c7";
     ctx.font = "700 14px system-ui, sans-serif";
-    ctx.fillText("WORLD 9 FINAL SCORE", 60, 200);
+    ctx.fillText("FINALE SCORE", 60, 200);
     ctx.fillStyle = "#ffffff";
     ctx.font = "900 62px system-ui, sans-serif";
     ctx.fillText(run.finalScore.toLocaleString(), 60, 262);
 
-    // Two clean non-overlapping stat boxes (same 2-line width guard as Handoff Box 1!)
     drawRound(60, 300, 290, 108, 16, "rgba(0,0,0,0.35)", "#342c54");
     ctx.fillStyle = "#00e5ff";
     ctx.font = "800 20px system-ui, sans-serif";
     ctx.fillText(`Time: ${fmtSec(run.totalSec)}`, 82, 338);
     ctx.fillStyle = "#d8d1f2";
     ctx.font = "600 13px system-ui, sans-serif";
-    ctx.fillText(`9-1 Solo: ${run.soloSec != null ? fmtSec(run.soloSec) : "—"}`, 82, 366);
-    ctx.fillText(`Pair PB (SoB): ${smState.w9BestPairSec != null ? fmtSec(smState.w9BestPairSec) : "—"}`, 82, 388);
+    ctx.fillText(`FIN-1 Solo: ${run.soloSec != null ? fmtSec(run.soloSec) : "—"}`, 82, 366);
+    ctx.fillText(`Pair PB (SoB): ${smState.finBestPairSec != null ? fmtSec(smState.finBestPairSec) : "—"}`, 82, 388);
 
     drawRound(370, 300, 290, 108, 16, "rgba(0,0,0,0.35)", "#342c54");
     ctx.fillStyle = "#ffadd4";
@@ -1912,7 +2063,7 @@
     ctx.fillText("Peak: 10.35 Terr", 392, 338);
     ctx.fillStyle = "#d8d1f2";
     ctx.font = "600 13px system-ui, sans-serif";
-    ctx.fillText("9-1 SOLO · 9-2 VOID SURVIVED", 392, 366);
+    ctx.fillText("FIN-1 SOLO · FIN-2 VOID", 392, 366);
     ctx.fillText(run.noSnack ? "NO-SNACK BONUS EARNED" : "REUNION SNACKS USED", 392, 388);
 
     drawRound(680, 300, 260, 108, 16, "rgba(0,0,0,0.35)", "#342c54");
@@ -1924,14 +2075,13 @@
     ctx.fillText('Std + "The" Unlocked', 702, 366);
     ctx.fillText("World EX & Lv. 8 Open", 702, 388);
 
-    // Tribute Quote
     ctx.fillStyle = "#ffe78a";
     ctx.font = "italic 600 19px system-ui, sans-serif";
     ctx.fillText('"Together Bean — Fairy strong and fairy bright, in the darkness, find your light."', 60, 480);
 
     ctx.fillStyle = "#a9a1c7";
     ctx.font = "600 13px system-ui, sans-serif";
-    ctx.fillText("Butterbean's Café: The Ultimate Choice · Story Mode Patch", 60, 520);
+    ctx.fillText("Butterbean's Café: The Ultimate Choice · Story Mode Patch v2", 60, 520);
 
     c.toBlob(blob => {
       if (!blob) return;
@@ -1943,20 +2093,41 @@
     }, "image/png");
   }
 
-  // ---------- Self-Verification Suite ----------
+  // ---------- Strict Automated Curve Verification ----------
   function verify() {
     catalog = buildCatalog();
     const seen = new Set();
-    let dupes = 0;
-    let maxStoryR = 0;
-    let m22Count = 0;
+    let dupes = 0, maxStoryR = 0, m22Count = 0;
     catalog.entries.forEach(e => {
       if (seen.has(e.title)) dupes++;
       seen.add(e.title);
       if (e.storyR > maxStoryR) maxStoryR = e.storyR;
       if (e.is22m) m22Count++;
     });
-    const w9Titles = (catalog.buckets[9] || []).map(e => e.title);
+
+    const seq = catalog.buckets.flat();
+    const inversions = [];
+    for (let i = 1; i < seq.length; i++) {
+      if (seq[i].storyR < seq[i - 1].storyR - 0.001) {
+        inversions.push(`${seq[i - 1].title} (${seq[i - 1].storyR.toFixed(2)}) -> ${seq[i].title} (${seq[i].storyR.toFixed(2)})`);
+      }
+    }
+
+    const bossMatches = catalog.worlds.every(w => {
+      const list = catalog.buckets[w.id] || [];
+      return list.length > 0 && list[list.length - 1] === w.bossEntry;
+    });
+
+    const exPeaks = EX_STAGES.map(st => {
+      const r = buildExRounds(st);
+      const internalAsc = r.every((x, i) => i === 0 || x.rating >= r[i - 1].rating - 0.001);
+      return { id: st.id, peak: r.length ? r[r.length - 1].rating : 0, internalAsc };
+    });
+    const exAscending = exPeaks.every((x, i) => x.internalAsc && (i === 0 || x.peak >= exPeaks[i - 1].peak - 0.001));
+
+    const sb = entryByTitle("The Legend of the Shadow Bean!");
+    const shadowUnadjusted = Boolean(sb && Math.abs(sb.delta) < 0.001);
+
     const report = {
       totalEntries: catalog.entries.length,
       uniqueTitles: seen.size,
@@ -1964,14 +2135,28 @@
       thePages: catalog.thePages.length,
       specials22m: m22Count,
       maxStoryR,
-      w9Order: w9Titles,
-      exShockTitle: catalog.exShock?.title || null,
-      exShockBaseR: catalog.exShock?.baseR ?? null,
-      warnings: catalog.warnings
+      shadowUnadjusted,
+      warnings: catalog.warnings,
+      worldSizes: catalog.worlds.map(w => `${w.code}:${catalog.buckets[w.id].length}`),
+      inversions,
+      bossMatches,
+      exPeaks,
+      exAscending
     };
-    console.log("[CafeStory.verify]", report);
-    const ok = dupes === 0 && maxStoryR <= 10.35 && catalog.entries.length === 111 && catalog.thePages.length === 26;
-    toast(`${ok ? "✅ PASS" : "⚠️ CHECK"}: ${report.totalEntries} eps · ${report.thePages} "The" · maxStoryR ${maxStoryR.toFixed(2)} (see Console)`, 4500);
+    console.log("[CafeStory v2 verify]", report);
+
+    const ok =
+      dupes === 0 &&
+      catalog.entries.length === 111 &&
+      catalog.thePages.length === 26 &&
+      maxStoryR <= 10.35 &&
+      shadowUnadjusted &&
+      catalog.warnings.length === 0 &&
+      inversions.length === 0 &&
+      bossMatches &&
+      exAscending;
+
+    toast(`${ok ? "✅ ALL 8 CURVE CHECKS PASS" : "⚠️ CHECK CONSOLE"} · ${inversions.length} inversions · ${catalog.worlds.length} worlds`, 4600);
     return report;
   }
 
@@ -2006,23 +2191,25 @@
     if (!b) return;
     if (b.dataset.smTab) { ui.tab = b.dataset.smTab; render(); }
     else if (b.dataset.smJumpWorld != null) { ui.tab = "compare"; ui.worldFilter = b.dataset.smJumpWorld; ui.tagFilter = "all"; render(); }
-    else if (b.dataset.smStartW9) startWorld9Pair();
-    else if (b.dataset.smStartWorldBoss != null) {
-      const wId = Number(b.dataset.smStartWorldBoss);
-      const boss = (catalog.buckets[wId] || []).find(x => x.ov?.role === "boss" || x.ov?.role === "opener") || (catalog.buckets[wId] || []).slice(-1)[0];
-      if (boss) startSingleStage(boss.title);
-    }
+    else if (b.dataset.smStartFin) startFinalePair();
     else if (b.dataset.smPlayTitle) startSingleStage(b.dataset.smPlayTitle);
     else if (b.dataset.smStartEx) startExStage(b.dataset.smStartEx);
     else if (b.dataset.smOpenIgnition) openIgnitionModal();
-    else if (b.dataset.smExportPng) exportW9TrophyPng();
+    else if (b.dataset.smExportPng) exportFinaleTrophyPng();
   });
 
   document.getElementById("sm-content").addEventListener("change", e => {
-    if (e.target.id === "sm-filter-world") { ui.worldFilter = e.target.value; render(); }
+    if (e.target.id === "sm-balance-mode") {
+      ui.balanceMax = Number(e.target.value);
+      ui.worldFilter = "all";
+      catalog = buildCatalog();
+      render();
+    } else if (e.target.id === "sm-filter-world") { ui.worldFilter = e.target.value; render(); }
     else if (e.target.id === "sm-filter-tag") { ui.tagFilter = e.target.value; render(); }
     else if (e.target.id === "sm-uncap-toggle") { ui.uncap = e.target.checked; render(); }
+    else if (e.target.id === "sm-capnt-toggle") { ui.capNonThe = e.target.checked; render(); }
   });
+
   document.getElementById("sm-content").addEventListener("input", e => {
     if (e.target.id === "sm-search") {
       ui.search = e.target.value;
@@ -2050,14 +2237,13 @@
       if (live.snacks[k] > 0) { live.snacks[k]--; live.snacksUsed[k]++; renderRunner(); }
     }
     else if (b.dataset.smRunNext) { live.rIdx++; startFight(); }
-    else if (b.dataset.smExportPng) exportW9TrophyPng();
+    else if (b.dataset.smExportPng) exportFinaleTrophyPng();
   });
 
   document.getElementById("sm-runner-box").addEventListener("change", e => {
     if (e.target.id === "sm-flaw-toggle" && live) live.flawless = e.target.checked;
   });
 
-  // Keyboard shortcuts inside Runner
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
       if (document.getElementById("sm-ignition").classList.contains("open")) {
@@ -2079,7 +2265,6 @@
     }
   });
 
-  // Optional auto-attach next to existing top nav tabs if found
   function tryAttachHeaderTab() {
     const tabBar = document.querySelector('[role="tablist"], .tabs, nav.tabs');
     if (!tabBar || document.getElementById("sm-nav-tab")) return;
@@ -2093,10 +2278,8 @@
     tabBar.appendChild(btn);
   }
 
-  // Expose public handle for console inspection / future integration
   window.CafeStory = { open: openOverlay, verify, getCatalog: () => (catalog = buildCatalog()), getState: () => smState };
 
-  // Boot safely after page scripts finish
   const boot = () => {
     catalog = buildCatalog();
     renderFabBadge();
@@ -2106,6 +2289,6 @@
   else boot();
 })();
 </script>
-<!-- === END STORY MODE PATCH === -->
+<!-- === END STORY MODE PATCH v2 === -->
 </body>
 </html>
