@@ -917,7 +917,7 @@
 
   // Option B (A+) Curated Story Mode Adjustments — never alters ALL_EPS!
   const RAW_OVERRIDES = [
-    { title: "The Grand Opening!",             world: 0, storyR: 1.50, tag: "assist", role: "opener",  note: "Training Wheels Premiere (gentle par & snacks)" },
+    { title: "The Grand Opening!",             world: 0, storyR: 0.50, tag: "assist", role: "opener",  note: "Training Wheels Premiere (gentle par & snacks)" },
     { title: "Dazzle's Cake-tastrophe!",       world: 1, pinR: 1.95,   tag: "amp",    role: "boss",    note: "World 1 Boss ceiling" },
     { title: "Monkey Cookie Escape!",          world: 2, pinR: 2.95,   tag: "amp",    role: "boss",    note: "World 2 Boss — first living-food chaos" },
     { title: "Cricket's Forever Friend",       world: 3, floorR: 3.40, tag: "amp",    role: "midboss", note: "Emotional-pressure checkpoint" },
@@ -930,6 +930,7 @@
     { title: "The Fairy Bean Adventure!",      world: 6, pinR: 6.95,   tag: "trial",  role: "boss",    forceNoMagic: true, unlocks: ["nomagic"], note: "No Magic Beans left — unlocks No Magic & Wings!" },
     { title: "Oopsie Doodle!",                 world: 7, pinR: 7.95,   tag: "boss",   role: "boss",    note: "World 7 Boss — chaos imp (0-KO → Hardcore)" },
     { title: "Sleepy Bean!",                   world: 8,               tag: "trial",  role: "trial",   forceTeam: "cricket", unlocks: ["solo_cricket"], note: "Team asleep — unlocks Solo Cricket (×1.50)!" },
+    { title: "Fairy Pop!",                     world: 8,                              role: "boss",    note: "World 8 Boss — 5-Bad-Bean talent-show rush" },
     { title: "The Glowberry Fairy!",           world: 8, pinR: 9.75,   tag: "amp",    role: "prelude", note: "Mythic prelude (Storybook Page #25/26)" },
     { title: "Hello, Marma Team!",             world: 9, act: "9-1",   tag: "trial",  role: "finale1", forceTeam: "solo", lockSnacks: true, silentUnlock: "solo", note: "Act I: Forced Solo · Kitchen closed (unlocks Solo ×1.25)" },
     { title: "The Legend of the Shadow Bean!", world: 9, act: "9-2",   tag: "boss",   role: "finale2", voidPhase2: true, noMidBreak: true, unlocks: ["std_the", "void_hud", "lv8", "broadcast_rush", "world_ex"], note: "Act II: Unadjusted 10.35 Terr · Phase 2 Void HUD blackout!" }
@@ -955,8 +956,8 @@
 
   const EX_STAGES = [
     { id: "EX-1", name: 'EX-1: The 0.95 "The" Culture Shock', ruleset: "std_the",     lockSnacks: false, voidOn: false, desc: 'Lowest Standard "The" episode blasted to 10.00 Terrifying!' },
-    { id: "EX-2", name: "EX-2: The Beanless Trio",            ruleset: "nomagic",     lockSnacks: false, voidOn: false, titles: ["The Fairy Bean Adventure!", "Oopsie Doodle!", "The Legend of the Shadow Bean!"], desc: "No Magic & Wings rematches of the 3 biggest hazards." },
-    { id: "EX-3", name: 'EX-3: The "The" Legend Gauntlet',    ruleset: "std_the",     lockSnacks: false, voidOn: false, titles: ["The Grand Opening!", "The Sugar Plum Fairy!", "The Towering Tower of Crepes!", "The Fairy Bean Adventure!", "The Legend of the Shadow Bean!", "The Glowberry Fairy!"], desc: 'All 5 "The" 22m specials + Glowberry Fairy under Std + "The".' },
+    { id: "EX-2", name: 'EX-2: The "The" Legend Gauntlet', ruleset: "std_the", lockSnacks: false, voidOn: false, titles: ["The Grand Opening!", "The Sugar Plum Fairy!", "The Towering Tower of Crepes!", "The Fairy Bean Adventure!", "The Legend of the Shadow Bean!", "The Glowberry Fairy!"], desc: 'All 5 "The" 22m specials + Glowberry Fairy under Std + "The".' },
+    { id: "EX-3", name: "EX-3: The Beanless Trio",         ruleset: "nomagic", lockSnacks: false, voidOn: false, titles: ["The Fairy Bean Adventure!", "Oopsie Doodle!", "The Legend of the Shadow Bean!"], desc: "No Magic & Wings rematches — climbs to 14.95 Nil!" },
     { id: "EX-F", name: "EX-Finale: The Pit of Shadows EX",   ruleset: "nomagic_the", lockSnacks: true,  voidOn: true,  titles: ["The Sugar Plum Fairy!", "The Towering Tower of Crepes!", "The Fairy Bean Adventure!", "Oopsie Doodle!", "The Glowberry Fairy!", "The Legend of the Shadow Bean!"], desc: "Void HUD locked ON · Zero Snacks · Ends at 14.95 Nil!" }
   ];
 
@@ -1336,8 +1337,8 @@
       const badges = [
         e.is22m ? `<span class="sm-tag m22">22m</span>` : "",
         e.isThe ? `<span class="sm-tag the">📖 "The"</span>` : "",
-        e.ov?.tag === "assist" ? `<span class="sm-tag assist">↓ Assist</span>` : "",
-        e.ov?.tag === "amp" ? `<span class="sm-tag amp">↑ Amp</span>` : "",
+        e.delta < -0.001 ? `<span class="sm-tag assist">↓ Assist</span>` : "",
+        e.delta >  0.001 ? `<span class="sm-tag amp">↑ Amp</span>` : "",
         e.ov?.tag === "trial" ? `<span class="sm-tag trial">🔒 Trial</span>` : "",
         isBoss ? `<span class="sm-tag boss">★ Boss</span>` : "",
         e.ov?.voidPhase2 ? `<span class="sm-tag void">Void P2</span>` : ""
