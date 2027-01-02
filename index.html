@@ -903,16 +903,16 @@
   ];
 
   const TIER_WORLD_NAMES = [
-    "Butterbean's Counter",
-    "Butterbean's Counter",
-    "Puddlebrook Errands",
-    "Kitchen Disasters & Rivals",
-    "Traps, Grounding & Stakes",
-    "Master Chefs & Sabotage",
-    "The Bean Outage",
-    "Rampaging Chaos",
-    "Bad Bean Storm",
-    "Extreme Trials"
+    ["Butterbean's Counter", ["Morning Prep", "Sweet Counter"]],
+    ["Butterbean's Counter", ["Morning Prep", "Sweet Counter"]],
+    ["Puddlebrook Street",   ["Garden Errands", "Market Deliveries"]],
+    ["Busy Bistro",          ["Test Kitchen", "Town Festivals"]],
+    ["Rival's Block",        ["High-Stakes Catering", "Sabotage Alley"]],
+    ["Grand Kitchens",       ["Chef's Trial", "Master Service"]],
+    ["Stormy Shifts",        ["Heavy Weather", "After Hours"]],
+    ["Chaos District",       ["Runaway Rush", "Full Mayhem"]],
+    ["Bad Bean Alley",       ["Bean Ambush", "Dark Streets"]],
+    ["Edge of Puddlebrook",  ["Twilight Gate", "Shadow Approach"]]
   ];
 
   // Zero hardcoded world buckets or fake pinR nerfs for main episodes!
@@ -1179,10 +1179,43 @@
     return groups;
   }
 
-  function nameHybridWorld(list) {
-    const mid = list[Math.floor(list.length / 2)].storyR;
-    const t = Math.min(9, Math.max(0, Math.floor(mid)));
-    return TIER_WORLD_NAMES[t] || "Endgame Trials";
+  function tierIndexOf(list) {
+    return Math.min(9, Math.max(0, Math.floor(list[Math.floor(list.length / 2)].storyR)));
+  }
+
+  function buildWorldRewards(mainGroups) {
+    const n = mainGroups.length;
+    const rewards = Array.from({ length: n }, () => []);
+    // Place Lv. 2..Lv. 7 once each, evenly spaced across W1..WN
+    const usedSlots = new Set();
+    for (let lv = 2; lv <= Math.min(7, n + 1); lv++) {
+      let slot = Math.round(((lv - 2) / Math.max(1, 5)) * (n - 1));
+      while (usedSlots.has(slot) && slot < n - 1) slot++;
+      while (usedSlots.has(slot) && slot > 0) slot--;
+      usedSlots.add(slot);
+      rewards[slot].push(`Ultimate Choice Lv. ${lv}`);
+    }
+    // Fill remaining worlds with unique secondary unlocks (zero duplicates!)
+    const extras = [
+      "Bonus Rush Pack I",
+      "EToH-Exp Par Curve",
+      "Bonus Rush Pack II",
+      "Bonus Rush Pack III",
+      "Custom Draft Preview"
+    ];
+    let exIdx = 0;
+    for (let i = 0; i < n; i++) {
+      if (!rewards[i].length) rewards[i].push(extras[exIdx++] || "Mastery Checkpoint");
+    }
+    // Dynamically attach episode-specific unlocks to the EXACT world containing them!
+    mainGroups.forEach((grp, i) => {
+      const titles = new Set(grp.map(e => e.title));
+      if (titles.has("The Sugar Plum Fairy!"))     rewards[i].push("Iron Chef (0-snack)");
+      if (titles.has("The Fairy Bean Adventure!")) rewards[i].push("No Magic & Wings");
+      if (titles.has("Oopsie Doodle!"))            rewards[i].push("Hardcore (0-KO)");
+      if (titles.has("Sleepy Bean!"))              rewards[i].push("Solo Cricket (×1.50)");
+    });
+    return rewards;
   }
 
   function buildCatalog() {
@@ -1288,34 +1321,39 @@
       reward: "Standard · 2-Phase (×1.5) · Lv. 1"
     });
 
-    // Disambiguate names when hybrid split shares a tier name
-    const baseNames = mainGroups.map(nameHybridWorld);
+    const tierIds = mainGroups.map(tierIndexOf);
+    const baseNames = tierIds.map(t => TIER_WORLD_NAMES[t][0]);
     const nameTotals = {};
     baseNames.forEach(n => { nameTotals[n] = (nameTotals[n] || 0) + 1; });
     const nameSeen = {};
+    const rewardLists = buildWorldRewards(mainGroups);
 
     mainGroups.forEach((grp, idx) => {
       const wId = idx + 1;
-      const baseN = baseNames[idx];
-      nameSeen[baseN] = (nameSeen[baseN] || 0) + 1;
-      const total = nameTotals[baseN];
-      const suffix = total === 2 ? (nameSeen[baseN] === 1 ? " (Low)" : " (High)") : total > 2 ? ` (Pt. ${nameSeen[baseN]})` : "";
+      const tId = tierIds[idx];
+      const [singleName, pairNames] = TIER_WORLD_NAMES[tId];
+      nameSeen[singleName] = (nameSeen[singleName] || 0) + 1;
+      const total = nameTotals[singleName];
+      const wName = total === 2
+        ? pairNames[nameSeen[singleName] - 1]
+        : total > 2
+          ? `${singleName} (Pt. ${nameSeen[singleName]})`
+          : singleName;
+
       const minR = grp[0].storyR;
       const maxR = grp[grp.length - 1].storyR;
       const tLo = getTierLocal(minR).abbr;
       const tHi = getTierLocal(maxR).abbr;
       const band = `${minR.toFixed(2)}–${maxR.toFixed(2)} ${tLo === tHi ? tLo : `${tLo}–${tHi}`}`;
 
-      // Boss is ALWAYS the hardest/last stage (preferring a major boss tied at maxR)
       const bossEntry = grp[grp.length - 1];
       grp.forEach(e => { e.world = wId; });
       buckets.push(grp);
 
-      const lvUnlock = Math.min(7, wId + 1);
       worlds.push({
-        id: wId, code: `W${wId}`, name: `${baseN}${suffix}`, isPrologue: false, isFinale: false,
+        id: wId, code: `W${wId}`, name: wName, isPrologue: false, isFinale: false,
         band, bossTitle: bossEntry.title, bossEntry,
-        reward: `Ultimate Choice Lv. ${lvUnlock}`
+        reward: rewardLists[idx].join(" · ")
       });
     });
 
